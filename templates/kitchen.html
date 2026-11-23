@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChaiChowk – Kitchen Display System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600..800;1,9..144,600..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/kitchen.css">
+</head>
+<body class="theme-dark" data-page="kitchen">
+  <!-- Inline SVG Sprite for Lucide icons -->
+  <div id="svg-sprite-container" aria-hidden="true" style="display:none;"></div>
+
+  <!-- ── PIN AUTHENTICATION OVERLAY ───────────────────────── -->
+  <div id="kds-pin-overlay" class="kds-pin-overlay">
+    <div class="kds-pin-card">
+      <h1 class="font-display text-2xl text-copper mb-1">Kitchen Display</h1>
+      <p class="text-xs text-muted">Enter 4-digit staff PIN (Default: 4321)</p>
+      <form id="kds-pin-form">
+        <input id="kds-pin-input" type="password" maxlength="6" inputmode="numeric" class="field-input kds-pin-input" placeholder="••••" autofocus required>
+        <div id="kds-pin-error" class="text-xs text-brick mb-3" hidden>Incorrect PIN</div>
+        <button type="submit" class="btn btn-primary btn-full">Unlock KDS</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="kitchen-root" class="kds-app" hidden>
+    <!-- KDS Header -->
+    <header class="kds-header">
+      <div class="kds-brand">
+        <span class="kds-title">ChaiChowk KDS</span>
+        <span id="kds-live-clock" class="kds-clock">00:00:00</span>
+      </div>
+
+      <div class="kds-actions">
+        <!-- Audio Enable Button -->
+        <button id="kds-audio-btn" class="btn btn-secondary btn-sm" aria-label="Toggle kitchen chime sound">
+          <svg width="16" height="16" aria-hidden="true"><use href="#icon-bell"/></svg>
+          <span id="kds-audio-label">Enable Chime</span>
+        </button>
+
+        <!-- Out of stock manager button -->
+        <button id="kds-stock-btn" class="btn btn-secondary btn-sm">
+          <svg width="16" height="16" aria-hidden="true"><use href="#icon-package"/></svg>
+          <span>Stock Toggles</span>
+        </button>
+
+        <!-- Service requests panel button -->
+        <button id="kds-alerts-btn" class="btn btn-secondary btn-sm">
+          <svg width="16" height="16" aria-hidden="true"><use href="#icon-bell"/></svg>
+          <span id="kds-alerts-badge" class="badge badge-brick" hidden>0</span>
+          <span>Alerts</span>
+        </button>
+
+        <!-- History button -->
+        <button id="kds-history-btn" class="btn btn-secondary btn-sm">
+          <svg width="16" height="16" aria-hidden="true"><use href="#icon-rotate-ccw"/></svg>
+          <span>History (Undo)</span>
+        </button>
+
+        <!-- Lock button -->
+        <button id="kds-lock-btn" class="btn btn-ghost btn-icon" aria-label="Lock KDS" title="Lock KDS">
+          <svg width="18" height="18" aria-hidden="true"><use href="#icon-log-in"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Lanes Board (Pending, Preparing, Ready) -->
+    <main class="kds-lanes-board">
+      <!-- Lane 1: Pending (Received) -->
+      <section class="kds-lane lane-pending">
+        <div class="kds-lane-header">
+          <span class="kds-lane-title text-brick">
+            <svg width="18" height="18"><use href="#icon-clock"/></svg>
+            Pending Orders
+          </span>
+          <span id="count-pending" class="kds-lane-count">0</span>
+        </div>
+        <div id="lane-pending-tickets" class="kds-tickets-container"></div>
+      </section>
+
+      <!-- Lane 2: Preparing -->
+      <section class="kds-lane lane-preparing">
+        <div class="kds-lane-header">
+          <span class="kds-lane-title text-amber">
+            <svg width="18" height="18"><use href="#icon-chef-hat"/></svg>
+            Brewing & Cooking
+          </span>
+          <span id="count-preparing" class="kds-lane-count">0</span>
+        </div>
+        <div id="lane-preparing-tickets" class="kds-tickets-container"></div>
+      </section>
+
+      <!-- Lane 3: Ready -->
+      <section class="kds-lane lane-ready">
+        <div class="kds-lane-header">
+          <span class="kds-lane-title text-sage">
+            <svg width="18" height="18"><use href="#icon-bell"/></svg>
+            Ready to Serve
+          </span>
+          <span id="count-ready" class="kds-lane-count">0</span>
+        </div>
+        <div id="lane-ready-tickets" class="kds-tickets-container"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ── MODAL: STOCK TOGGLE ──────────────────────────────── -->
+  <div id="stock-modal" class="modal-overlay" hidden>
+    <div class="modal-sheet" style="max-width: 680px;" role="dialog" aria-modal="true" aria-labelledby="stock-title">
+      <div class="modal-header">
+        <h2 id="stock-title" class="font-display text-xl">86 / Out of Stock Manager</h2>
+        <button id="stock-close-btn" class="btn btn-ghost btn-icon"><svg width="20" height="20"><use href="#icon-x"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-xs text-muted mb-3">Toggling an item out-of-stock updates customer menus on their next poll (within 4 seconds).</p>
+        <div id="stock-items-list" class="stock-panel-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MODAL: STAFF ALERTS ──────────────────────────────── -->
+  <div id="alerts-modal" class="modal-overlay" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="alerts-title">
+      <div class="modal-header">
+        <h2 id="alerts-title" class="font-display text-xl">Staff Service Alerts</h2>
+        <button id="alerts-close-btn" class="btn btn-ghost btn-icon"><svg width="20" height="20"><use href="#icon-x"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div id="kds-alerts-list" class="flex flex-col gap-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MODAL: HISTORY & UNDO ────────────────────────────── -->
+  <div id="history-modal" class="modal-overlay" hidden>
+    <div class="modal-sheet" style="max-width: 600px;" role="dialog" aria-modal="true" aria-labelledby="history-title">
+      <div class="modal-header">
+        <h2 id="history-title" class="font-display text-xl">Order History (Last 50 Served)</h2>
+        <button id="history-close-btn" class="btn btn-ghost btn-icon"><svg width="20" height="20"><use href="#icon-x"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div id="kds-history-list" class="flex flex-col gap-2" style="max-height:55vh; overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="/static/js/config.js"></script>
+  <script type="module" src="/static/js/api.js"></script>
+  <script type="module" src="/static/js/kitchen.js"></script>
+</body>
+</html>

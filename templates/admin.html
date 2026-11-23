@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChaiChowk – Management Portal</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600..800;1,9..144,600..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/admin.css">
+</head>
+<body class="theme-light" data-page="admin">
+  <div id="svg-sprite-container" aria-hidden="true" style="display:none;"></div>
+
+  <div id="admin-root" class="admin-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="admin-sidebar">
+      <div class="admin-brand">
+        <h1 class="font-display text-2xl text-copper">ChaiChowk</h1>
+        <p class="text-xs text-muted">Admin & Operations</p>
+      </div>
+
+      <nav class="admin-nav-list" role="tablist">
+        <button class="admin-nav-item active" data-tab="dashboard">
+          <svg width="18" height="18"><use href="#icon-package"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="admin-nav-item" data-tab="menu">
+          <svg width="18" height="18"><use href="#icon-utensils"/></svg>
+          <span>Menu Manager</span>
+        </button>
+        <button class="admin-nav-item" data-tab="tables">
+          <svg width="18" height="18"><use href="#icon-coffee"/></svg>
+          <span>Tables & QR</span>
+        </button>
+        <button class="admin-nav-item" data-tab="coupons">
+          <svg width="18" height="18"><use href="#icon-receipt"/></svg>
+          <span>Coupons</span>
+        </button>
+      </nav>
+
+      <div class="admin-sidebar-footer mt-auto pt-4" style="border-top:1px solid var(--line);">
+        <button id="admin-logout-btn" class="btn btn-ghost btn-sm btn-full text-brick flex items-center justify-start gap-2">
+          <svg width="16" height="16"><use href="#icon-log-in"/></svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="admin-main">
+      <header class="admin-header">
+        <div>
+          <h2 id="section-title" class="font-display text-3xl">Daily Dashboard</h2>
+          <p id="admin-welcome-text" class="text-xs text-muted">Logged in as admin</p>
+        </div>
+        <div class="flex gap-2">
+          <a href="/api/admin/export/sales" class="btn btn-secondary btn-sm" download>
+            <svg width="16" height="16"><use href="#icon-package"/></svg>
+            <span>Export CSV</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- TAB: DASHBOARD -->
+      <section id="tab-dashboard" class="admin-tab-content">
+        <!-- Dashboard Period Filter Bar -->
+        <div class="flex justify-between items-center mb-6 flex-wrap gap-3">
+          <div class="flex items-center gap-2 flex-wrap" id="stats-period-filters">
+            <button type="button" class="btn btn-secondary btn-sm stats-period-btn active" data-period="today">Today</button>
+            <button type="button" class="btn btn-secondary btn-sm stats-period-btn" data-period="yesterday">Yesterday</button>
+            <button type="button" class="btn btn-secondary btn-sm stats-period-btn" data-period="7d">Last 7 Days</button>
+            <button type="button" class="btn btn-secondary btn-sm stats-period-btn" data-period="30d">Last 30 Days</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="date" id="stats-custom-from" class="field-input py-1 px-2 text-xs" style="width: auto;">
+            <span class="text-xs text-muted">to</span>
+            <input type="date" id="stats-custom-to" class="field-input py-1 px-2 text-xs" style="width: auto;">
+            <button type="button" class="btn btn-secondary btn-sm" id="stats-apply-custom-btn">Apply</button>
+            <button type="button" class="btn btn-primary btn-sm flex items-center gap-1" id="export-filtered-csv-btn">
+              <svg width="14" height="14"><use href="#icon-package"/></svg>
+              <span>Export CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Cards Grid -->
+        <div class="kpi-grid mb-6">
+          <div class="kpi-card card">
+            <span class="kpi-label">Net Sales Revenue</span>
+            <span id="kpi-revenue" class="kpi-value">Rs. 0.00</span>
+            <span class="text-xs text-muted mt-1">Excl. tax & discounts</span>
+          </div>
+          <div class="kpi-card card">
+            <span class="kpi-label">Gross Profit</span>
+            <span id="kpi-gross-profit" class="kpi-value text-sage">Rs. 0.00</span>
+            <span id="kpi-profit-margin" class="text-xs text-sage mt-1 font-semibold">0.0% Margin</span>
+          </div>
+          <div class="kpi-card card">
+            <span class="kpi-label">Food Cost (COGS)</span>
+            <span id="kpi-cogs" class="kpi-value text-copper">Rs. 0.00</span>
+            <span class="text-xs text-muted mt-1">Ingredient costs</span>
+          </div>
+          <div class="kpi-card card">
+            <span class="kpi-label">Orders Settled</span>
+            <span id="kpi-orders-count" class="kpi-value">0</span>
+            <span id="kpi-aov-sub" class="text-xs text-muted mt-1">Avg Rs. 0.00 / order</span>
+          </div>
+          <div class="kpi-card card">
+            <span class="kpi-label">Tax Collected (GST)</span>
+            <span id="kpi-tax" class="kpi-value">Rs. 0.00</span>
+            <span class="text-xs text-muted mt-1">5% Cafe GST</span>
+          </div>
+          <div class="kpi-card card">
+            <span class="kpi-label">Discounts & Coupons</span>
+            <span id="kpi-discount" class="kpi-value text-amber">Rs. 0.00</span>
+            <span class="text-xs text-muted mt-1">Promotional savings</span>
+          </div>
+          <div class="kpi-card card">
+            <span class="kpi-label">Avg Prep Time</span>
+            <span id="kpi-prep-time" class="kpi-value">0 mins</span>
+            <span class="text-xs text-muted mt-1">Kitchen to ready</span>
+          </div>
+          <div class="kpi-card card">
+            <span class="kpi-label">Operational Timezone</span>
+            <span class="kpi-value" style="font-size: var(--text-lg);">IST (UTC+5:30)</span>
+            <span class="text-xs text-muted mt-1">Asia/Kolkata Calendar</span>
+          </div>
+        </div>
+
+        <!-- Empty State Container (when 0 orders) -->
+        <div id="stats-empty-state" class="card p-8 text-center mb-6" hidden>
+          <div style="width: 48px; height: 48px; margin: 0 auto; border-radius: 50%; background: rgba(200, 119, 62, 0.15); display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-3);">
+            <svg width="24" height="24" class="text-copper"><use href="#icon-receipt"/></svg>
+          </div>
+          <h3 class="font-display text-lg text-cream mb-1">No Sales Recorded in This Period</h3>
+          <p class="text-xs text-muted mb-3">There are no paid orders settled during the selected date range.</p>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="grid grid-2 gap-6 mb-6">
+          <!-- Revenue & Profit Trend Chart -->
+          <div class="chart-container card p-4">
+            <div class="flex justify-between items-center mb-3">
+              <h3 class="font-display text-base text-cream">Revenue & Profit Breakdown</h3>
+              <span class="text-xs text-muted" id="chart-timeline-sub">Hourly</span>
+            </div>
+            <div id="timeline-chart-wrap" style="height: 220px; position: relative;">
+              <canvas id="sales-canvas" class="sales-canvas" style="width: 100%; height: 100%;"></canvas>
+            </div>
+          </div>
+
+          <!-- Payment Methods Donut / Split -->
+          <div class="card p-4">
+            <h3 class="font-display text-base text-cream mb-3">Payment Methods Split</h3>
+            <div id="payment-methods-list" class="flex flex-col gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Best Sellers & Table Turnover Grid -->
+        <div class="grid grid-2 gap-6 mb-6">
+          <div class="card p-4">
+            <h3 class="font-display text-base text-cream mb-3">Top 10 Menu Items by Volume & Profit</h3>
+            <div id="bestsellers-list" class="flex flex-col gap-2"></div>
+          </div>
+
+          <div class="card p-4">
+            <h3 class="font-display text-base text-cream mb-3">Table Sittings & Revenue Turnover</h3>
+            <div id="turnover-list" class="flex flex-col gap-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: MENU MANAGER -->
+      <section id="tab-menu" class="admin-tab-content" hidden>
+        <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
+          <div>
+            <h3 class="font-display text-xl">Menu Catalogue</h3>
+            <p class="text-xs text-muted">Manage dishes, drinks, prices, photos, and availability</p>
+          </div>
+          <button id="add-menu-item-btn" class="btn btn-primary btn-sm flex items-center gap-2">
+            <svg width="14" height="14"><use href="#icon-plus"/></svg>
+            <span>+ Add New Dish / Drink</span>
+          </button>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-data-table">
+            <thead>
+              <tr>
+                <th style="width: 60px;">Photo</th>
+                <th>Item Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Dietary</th>
+                <th>Status</th>
+                <th style="width: 140px;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="admin-menu-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB: TABLES & QR -->
+      <section id="tab-tables" class="admin-tab-content" hidden>
+        <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
+          <h3 class="font-display text-xl">Tables & QR Codes</h3>
+          <div class="flex items-center gap-2">
+            <a href="/qr" target="_blank" class="btn btn-secondary btn-sm flex items-center gap-2">
+              <svg width="14" height="14"><use href="#icon-receipt"/></svg>
+              <span>View & Print All Table QRs</span>
+            </a>
+            <button id="add-table-btn" class="btn btn-primary btn-sm">
+              <svg width="14" height="14"><use href="#icon-plus"/></svg>
+              <span>Add Table</span>
+            </button>
+          </div>
+        </div>
+        <div class="grid grid-auto gap-4" id="admin-tables-grid"></div>
+      </section>
+
+      <!-- TAB: COUPONS -->
+      <section id="tab-coupons" class="admin-tab-content" hidden>
+        <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
+          <div>
+            <h3 class="font-display text-xl">Promotional & Reward Coupons</h3>
+            <p class="text-xs text-muted">Add, edit, or delete cafe discount codes and arena winner rewards</p>
+          </div>
+          <button id="add-coupon-btn" class="btn btn-primary btn-sm flex items-center gap-2">
+            <svg width="14" height="14"><use href="#icon-plus"/></svg>
+            <span>+ Create New Coupon</span>
+          </button>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-data-table">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Description</th>
+                <th>Discount</th>
+                <th>Min Spend</th>
+                <th>Uses / Limit</th>
+                <th>Status</th>
+                <th style="width: 140px;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="admin-coupons-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ── MODAL: ADD / EDIT MENU ITEM (Dish or Drink with Photo) ─────────────── -->
+  <div id="menu-item-modal" class="modal-overlay" hidden>
+    <div class="modal-sheet admin-modal-sheet" role="dialog" aria-modal="true" aria-labelledby="menu-modal-title">
+      <div class="modal-header flex items-center justify-between">
+        <h3 id="menu-modal-title" class="font-display text-xl text-copper">Add New Dish / Drink</h3>
+        <button id="menu-modal-close-btn" class="btn-close-modal" aria-label="Close">
+          <svg width="18" height="18"><use href="#icon-x"/></svg>
+        </button>
+      </div>
+      <form id="menu-item-form" class="modal-body py-4">
+        <input type="hidden" id="edit-item-id" value="">
+        <div class="admin-form-grid">
+          <div class="form-group full-width">
+            <label class="form-label">Dish / Drink Name *</label>
+            <input type="text" id="item-name" class="form-input" placeholder="e.g. Kashmiri Kahwa Chai, Iced Hazelnut Latte..." required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Category *</label>
+            <select id="item-category" class="form-select" required>
+              <!-- Filled dynamically by JS -->
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Base Price (Rs.) *</label>
+            <input type="number" id="item-price" class="form-input" min="1" step="0.5" placeholder="120.00" required>
+          </div>
+
+          <div class="form-group full-width">
+            <label class="form-label">Description & Taste Notes</label>
+            <textarea id="item-desc" class="form-textarea" rows="2" placeholder="Brief aroma, preparation, and flavor profile..."></textarea>
+          </div>
+
+          <!-- Dish Picture Section: Upload or URL -->
+          <div class="form-group full-width">
+            <label class="form-label">Dish / Drink Picture</label>
+            <div class="image-upload-box flex items-center gap-3">
+              <div class="item-img-preview-wrap">
+                <img id="item-img-preview" src="/static/images/menu/hot-beverages.jpg" alt="Preview" onerror="this.src='/static/images/menu/hot-beverages.jpg'">
+              </div>
+              <div class="flex-1 flex flex-col gap-2">
+                <div class="flex items-center gap-2">
+                  <label class="btn btn-secondary btn-sm" style="cursor: pointer;">
+                    <svg width="14" height="14"><use href="#icon-image"/></svg>
+                    <span>Upload Image File</span>
+                    <input type="file" id="item-file-input" accept="image/*" style="display:none;">
+                  </label>
+                  <span id="upload-status-text" class="text-xs text-muted">PNG, JPG, WEBP</span>
+                </div>
+                <input type="text" id="item-image-url" class="form-input text-xs" placeholder="Or enter Image URL (https://... or /static/...)">
+              </div>
+            </div>
+          </div>
+
+          <!-- Dietary Preferences -->
+          <div class="form-group full-width">
+            <label class="form-label mb-2 block">Dietary & Allergen Tags</label>
+            <div class="flex gap-4 flex-wrap">
+              <label class="checkbox-label">
+                <input type="checkbox" id="item-is-veg" checked>
+                <span>Vegetarian</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="item-is-vegan">
+                <span>Vegan</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="item-is-gf">
+                <span>Gluten-Free</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="item-is-nut-free" checked>
+                <span>Nut-Free</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="item-is-available" checked>
+                <span class="font-semibold text-copper">In Stock & Available</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer mt-6 flex justify-end gap-3">
+          <button type="button" class="btn btn-ghost" id="menu-modal-cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="menu-modal-save-btn">Save Menu Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── MODAL: ADD / EDIT PROMOTIONAL COUPON ──────────────────────────────── -->
+  <div id="coupon-modal" class="modal-overlay" hidden>
+    <div class="modal-sheet admin-modal-sheet" style="max-width: 500px;" role="dialog" aria-modal="true" aria-labelledby="coupon-modal-title">
+      <div class="modal-header flex items-center justify-between">
+        <h3 id="coupon-modal-title" class="font-display text-xl text-copper">Create Promotional Coupon</h3>
+        <button id="coupon-modal-close-btn" class="btn-close-modal" aria-label="Close">
+          <svg width="18" height="18"><use href="#icon-x"/></svg>
+        </button>
+      </div>
+      <form id="coupon-form" class="modal-body py-4">
+        <input type="hidden" id="edit-coupon-id" value="">
+        <div class="admin-form-grid">
+          <div class="form-group full-width">
+            <label class="form-label">Coupon Code *</label>
+            <div class="flex gap-2">
+              <input type="text" id="coupon-code" class="form-input font-mono font-bold uppercase" placeholder="e.g. CHAI20, FESTIVE50" required style="letter-spacing: 0.05em;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-generate-random-code" title="Generate Random Code">
+                <svg width="14" height="14"><use href="#icon-zap"/></svg>
+                <span>Random</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group full-width">
+            <label class="form-label">Description / Offer Title</label>
+            <input type="text" id="coupon-desc" class="form-input" placeholder="e.g. 20% discount on order above Rs. 150">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Discount Type *</label>
+            <select id="coupon-type" class="form-select" required>
+              <option value="percent">Percentage (% Off)</option>
+              <option value="flat">Flat Amount (Rs. Off)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Discount Value *</label>
+            <input type="number" id="coupon-val" class="form-input" min="1" step="0.5" placeholder="10 or 50" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Min Spend (Rs.)</label>
+            <input type="number" id="coupon-min-spend" class="form-input" min="0" placeholder="0.00" value="0">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Max Total Uses</label>
+            <input type="number" id="coupon-max-uses" class="form-input" min="1" placeholder="Leave empty for unlimited">
+          </div>
+
+          <div class="form-group full-width">
+            <label class="checkbox-label">
+              <input type="checkbox" id="coupon-is-active" checked>
+              <span class="font-semibold text-copper">Active for Table Orders</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-footer mt-6 flex justify-end gap-3">
+          <button type="button" class="btn btn-ghost" id="coupon-modal-cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="coupon-modal-save-btn">Save Coupon</button>
+        </div>
+      </form>
+    </div>
+  </div>
+    </main>
+  </div>
+
+  <div id="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="/static/js/config.js"></script>
+  <script type="module" src="/static/js/api.js"></script>
+  <script type="module" src="/static/js/admin.js"></script>
+</body>
+</html>

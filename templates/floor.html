@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChaiChowk – Staff Floor & Table View</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600..800;1,9..144,600..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/admin.css">
+  <style>
+    body {
+      background-color: var(--bg-deep, #120E0C);
+      color: var(--cream, #F8F1E7);
+      font-family: var(--font-ui, 'Inter', system-ui, sans-serif);
+      min-height: 100dvh;
+      margin: 0;
+    }
+    .floor-container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: var(--space-6, 1.5rem) var(--space-4, 1rem);
+    }
+    .floor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: var(--space-5, 1.25rem);
+      border-bottom: 1px solid var(--line, rgba(248, 241, 231, 0.12));
+      margin-bottom: var(--space-6, 1.5rem);
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .floor-legend {
+      display: flex;
+      gap: var(--space-4, 1rem);
+      flex-wrap: wrap;
+      margin-bottom: var(--space-6, 1.5rem);
+      padding: var(--space-3, 0.75rem) var(--space-4, 1rem);
+      background: var(--bg-surface, #1B1511);
+      border: 1px solid var(--line, rgba(248, 241, 231, 0.1));
+      border-radius: var(--radius-lg, 14px);
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: var(--text-xs, 0.75rem);
+      font-weight: 500;
+      color: var(--cream-muted, #BDB0A0);
+    }
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .legend-dot.available { background: var(--sage, #7C9A82); box-shadow: 0 0 8px rgba(124, 154, 130, 0.4); }
+    .legend-dot.occupied  { background: var(--copper, #C8773E); box-shadow: 0 0 8px rgba(200, 119, 62, 0.4); }
+    .legend-dot.cleaning  { background: var(--amber, #E0A93B); box-shadow: 0 0 8px rgba(224, 169, 59, 0.4); }
+    .legend-dot.help      { background: var(--brick, #C4533F); box-shadow: 0 0 8px rgba(196, 83, 63, 0.6); }
+
+    .floor-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: var(--space-5, 1.25rem);
+    }
+    .table-floor-card {
+      background: var(--bg-card, #241C17);
+      border: 1px solid var(--line, rgba(248, 241, 231, 0.12));
+      border-radius: 16px;
+      padding: var(--space-5, 1.25rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform var(--dur-base, 200ms) var(--ease-out, ease-out), box-shadow var(--dur-base, 200ms), border-color var(--dur-base, 200ms);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+    .table-floor-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      border-color: rgba(200, 119, 62, 0.4);
+    }
+    .card-accent-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+    }
+    .table-floor-card.status-available .card-accent-bar { background: var(--sage, #7C9A82); }
+    .table-floor-card.status-occupied .card-accent-bar  { background: var(--copper, #C8773E); }
+    .table-floor-card.status-cleaning .card-accent-bar  { background: var(--amber, #E0A93B); }
+    .table-floor-card.status-help .card-accent-bar      { background: var(--brick, #C4533F); }
+    .table-floor-card.status-help {
+      animation: pulse-border 1.8s infinite;
+      border-color: rgba(196, 83, 63, 0.6);
+    }
+
+    @keyframes pulse-border {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(196, 83, 63, 0.5); }
+      50% { box-shadow: 0 0 0 8px rgba(196, 83, 63, 0); }
+    }
+
+    .card-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-top: 4px;
+      margin-bottom: var(--space-3, 0.75rem);
+    }
+    .card-table-title {
+      font-family: var(--font-display, serif);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--cream, #F8F1E7);
+      letter-spacing: -0.01em;
+    }
+    .card-table-sub {
+      font-size: var(--text-xs, 0.75rem);
+      color: var(--cream-muted, #BDB0A0);
+      margin-top: 2px;
+    }
+    .floor-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: var(--radius-full, 9999px);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+    .floor-badge.available { background: rgba(124, 154, 130, 0.2); color: var(--sage, #7C9A82); border: 1px solid rgba(124, 154, 130, 0.3); }
+    .floor-badge.occupied  { background: rgba(200, 119, 62, 0.2); color: var(--copper, #C8773E); border: 1px solid rgba(200, 119, 62, 0.35); }
+    .floor-badge.cleaning  { background: rgba(224, 169, 59, 0.2); color: var(--amber, #E0A93B); border: 1px solid rgba(224, 169, 59, 0.35); }
+    .floor-badge.help      { background: rgba(196, 83, 63, 0.25); color: var(--brick, #C4533F); border: 1px solid rgba(196, 83, 63, 0.4); }
+
+    .card-metrics {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: var(--text-xs, 0.75rem);
+      margin-bottom: var(--space-4, 1rem);
+      padding: var(--space-3, 0.75rem) var(--space-4, 1rem);
+      background: var(--bg-surface, #1B1511);
+      border: 1px solid var(--line, rgba(248, 241, 231, 0.08));
+      border-radius: 12px;
+    }
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--cream-muted, #BDB0A0);
+    }
+    .metric-val {
+      font-weight: 600;
+      color: var(--cream, #F8F1E7);
+    }
+    .card-actions {
+      display: flex;
+      gap: var(--space-2, 0.5rem);
+      flex-wrap: wrap;
+      margin-top: auto;
+      padding-top: var(--space-2, 0.5rem);
+    }
+  </style>
+</head>
+<body class="theme-dark">
+  <div id="svg-sprite-container" style="display:none;"></div>
+
+  <div class="floor-container">
+    <header class="floor-header">
+      <div>
+        <h1 class="font-display text-2xl text-copper flex items-center gap-2">
+          <svg width="24" height="24" aria-hidden="true"><use href="#icon-layout-grid"/></svg>
+          <span>Staff Floor Map</span>
+        </h1>
+        <p class="text-xs text-muted">Real-time table occupancy, sitting transfers, and cleaning status.</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="/kitchen" class="btn btn-secondary btn-sm flex items-center gap-1">
+          <svg width="14" height="14"><use href="#icon-chef-hat"/></svg>
+          <span>Kitchen Screen</span>
+        </a>
+        <a href="/admin" class="btn btn-secondary btn-sm flex items-center gap-1">
+          <svg width="14" height="14"><use href="#icon-settings"/></svg>
+          <span>Admin Portal</span>
+        </a>
+      </div>
+    </header>
+
+    <div class="floor-legend">
+      <div class="legend-item"><span class="legend-dot available"></span><span>Available (Sage)</span></div>
+      <div class="legend-item"><span class="legend-dot occupied"></span><span>Occupied (Copper)</span></div>
+      <div class="legend-item"><span class="legend-dot cleaning"></span><span>Needs Cleaning (Amber)</span></div>
+      <div class="legend-item"><span class="legend-dot help"></span><span>Needs Assistance (Brick)</span></div>
+    </div>
+
+    <div class="floor-grid" id="floor-grid-container">
+      <!-- Dynamically rendered -->
+    </div>
+  </div>
+
+  <!-- Move Table Modal -->
+  <div id="move-table-modal" class="modal-overlay" hidden>
+    <div class="modal-sheet" style="max-width: 440px;" role="dialog" aria-modal="true">
+      <div class="modal-header flex justify-between items-center">
+        <h2 class="font-display text-lg text-cream">Move Sitting to Another Table</h2>
+        <button id="move-modal-close-btn" class="btn-close-modal" type="button">
+          <svg width="18" height="18"><use href="#icon-x"/></svg>
+        </button>
+      </div>
+      <div class="modal-body py-4">
+        <p class="text-xs text-muted mb-3" id="move-modal-desc">Transfer active sitting and all orders to an available table.</p>
+        <div class="field-group mb-4">
+          <label class="field-label">Target Table (Must be Available)</label>
+          <select id="move-target-select" class="field-input">
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" class="btn btn-secondary flex-1" id="move-modal-cancel-btn">Cancel</button>
+          <button type="button" class="btn btn-primary flex-1" id="move-modal-confirm-btn">Confirm Transfer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <script type="module">
+    import { api, showToast, startPolling } from '/static/js/api.js';
+
+    let currentTables = [];
+    let movingSessionId = null;
+
+    async function initSprite() {
+      try {
+        const res = await fetch('/static/icons/sprite.svg');
+        if (res.ok) {
+          document.getElementById('svg-sprite-container').innerHTML = await res.text();
+        }
+      } catch (e) {}
+    }
+
+    async function loadFloor() {
+      try {
+        const res = await api.get('/api/staff/tables');
+        currentTables = res.tables || [];
+        renderFloor(currentTables);
+      } catch (err) {
+        showToast('Unable to load floor map', { type: 'error' });
+      }
+    }
+
+    function renderFloor(tables) {
+      const container = document.getElementById('floor-grid-container');
+      if (!container) return;
+
+      container.innerHTML = tables.map((t) => {
+        let statusClass = 'available';
+        let badgeLabel = 'Available';
+
+        if (t.open_service_requests > 0) {
+          statusClass = 'help';
+          badgeLabel = 'Needs Help';
+        } else if (t.status === 'occupied') {
+          statusClass = 'occupied';
+          badgeLabel = 'Occupied';
+        } else if (t.status === 'needs_cleaning') {
+          statusClass = 'cleaning';
+          badgeLabel = 'Needs Clean';
+        }
+
+        const isOccupied = (t.status === 'occupied');
+        const needsCleaning = (t.status === 'needs_cleaning');
+
+        return `
+          <div class="table-floor-card status-${statusClass}" data-table="${t.table_number}">
+            <div class="card-accent-bar"></div>
+            <div>
+              <div class="card-top-row">
+                <div>
+                  <div class="card-table-title">${t.table_number === 0 ? 'Home Delivery' : 'Table ' + t.table_number}</div>
+                  <div class="card-table-sub">${t.label || 'Dining Area'}${t.capacity > 0 ? ' • ' + t.capacity + ' Seats' : ' • Online / Takeaway'}</div>
+                </div>
+                <span class="floor-badge ${statusClass}">${badgeLabel}</span>
+              </div>
+
+              <div class="card-metrics">
+                <div class="metric-row">
+                  <span>Sitting Active:</span>
+                  <span class="metric-val">${t.session_id ? 'Yes (' + (t.device_count || 1) + ' Devices)' : 'None'}</span>
+                </div>
+                <div class="metric-row">
+                  <span>Orders Placed:</span>
+                  <span class="metric-val">${t.order_count || 0} (${t.unpaid_order_count || 0} Unpaid)</span>
+                </div>
+                <div class="metric-row">
+                  <span>Total Amount:</span>
+                  <span class="metric-val">Rs. ${(t.session_total || 0).toFixed(2)}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-actions">
+              ${isOccupied ? `
+                <button type="button" class="btn btn-secondary btn-xs flex-1 btn-free-table" data-table="${t.table_number}">
+                  <svg width="12" height="12"><use href="#icon-x-circle"/></svg>
+                  <span>Free Table</span>
+                </button>
+                <button type="button" class="btn btn-secondary btn-xs flex-1 btn-move-table" data-session="${t.session_id}" data-table="${t.table_number}">
+                  <svg width="12" height="12"><use href="#icon-rotate-cw"/></svg>
+                  <span>Move</span>
+                </button>
+              ` : ''}
+
+              ${needsCleaning ? `
+                <button type="button" class="btn btn-primary btn-xs btn-full btn-clean-table" data-table="${t.table_number}">
+                  <svg width="12" height="12"><use href="#icon-check"/></svg>
+                  <span>Mark Clean & Available</span>
+                </button>
+              ` : ''}
+
+              ${!isOccupied && !needsCleaning ? `
+                <span class="text-xs text-muted italic py-1">Ready for guests</span>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Bind Actions
+      container.querySelectorAll('.btn-free-table').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const tNum = btn.getAttribute('data-table');
+          try {
+            await api.post(`/api/staff/tables/${tNum}/free`);
+            showToast(`Table ${tNum} is now freed and marked for cleaning`, { type: 'success' });
+            loadFloor();
+          } catch (err) {
+            showToast(err.message || 'Action failed', { type: 'error' });
+          }
+        });
+      });
+
+      container.querySelectorAll('.btn-clean-table').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const tNum = btn.getAttribute('data-table');
+          try {
+            await api.post(`/api/staff/tables/${tNum}/clean`);
+            showToast(`Table ${tNum} is marked available`, { type: 'success' });
+            loadFloor();
+          } catch (err) {
+            showToast(err.message || 'Action failed', { type: 'error' });
+          }
+        });
+      });
+
+      container.querySelectorAll('.btn-move-table').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sId = btn.getAttribute('data-session');
+          const tNum = btn.getAttribute('data-table');
+          openMoveModal(sId, tNum);
+        });
+      });
+    }
+
+    function openMoveModal(sessionId, currentTable) {
+      movingSessionId = sessionId;
+      const modal = document.getElementById('move-table-modal');
+      const select = document.getElementById('move-target-select');
+      const desc = document.getElementById('move-modal-desc');
+
+      desc.textContent = `Moving Table ${currentTable} active sitting to another table.`;
+      const available = currentTables.filter((t) => t.status === 'available');
+
+      if (available.length === 0) {
+        select.innerHTML = '<option value="">No available tables currently</option>';
+      } else {
+        select.innerHTML = available.map((t) => `<option value="${t.table_number}">Table ${t.table_number} (${t.label || 'General'}, ${t.capacity} Seats)</option>`).join('');
+      }
+
+      modal.hidden = false;
+    }
+
+    document.getElementById('move-modal-close-btn')?.addEventListener('click', () => {
+      document.getElementById('move-table-modal').hidden = true;
+    });
+    document.getElementById('move-modal-cancel-btn')?.addEventListener('click', () => {
+      document.getElementById('move-table-modal').hidden = true;
+    });
+
+    document.getElementById('move-modal-confirm-btn')?.addEventListener('click', async () => {
+      const targetTable = document.getElementById('move-target-select').value;
+      if (!targetTable || !movingSessionId) {
+        showToast('Please select a target table', { type: 'error' });
+        return;
+      }
+
+      try {
+        await api.post('/api/staff/tables/move', {
+          session_id: parseInt(movingSessionId, 10),
+          target_table_number: parseInt(targetTable, 10),
+        });
+        showToast(`Sitting transferred to Table ${targetTable}`, { type: 'success' });
+        document.getElementById('move-table-modal').hidden = true;
+        loadFloor();
+      } catch (err) {
+        showToast(err.message || 'Could not move table', { type: 'error' });
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await initSprite();
+      await loadFloor();
+      startPolling(() => loadFloor(), 3000);
+    });
+  </script>
+</body>
+</html>
