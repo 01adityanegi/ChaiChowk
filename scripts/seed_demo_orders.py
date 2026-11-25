@@ -1,12 +1,4 @@
-#!/usr/bin/env python3
-"""
-Seed realistic demo orders for Chai Chowk across the last 14 days.
-- 150 orders placed across realistic peak cafe hours (8am - 11pm IST)
-- Varied payment methods (UPI, cash, card)
-- Realistic prep times and status progression
-- Associated table_sessions, order_items with unit_cost snapshot, and payments
-- Flag --clear removes demo orders cleanly without touching real data
-"""
+
 import argparse
 import random
 import sys
