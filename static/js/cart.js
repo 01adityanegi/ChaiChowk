@@ -575,10 +575,6 @@ class CartApp {
       previewBox.innerHTML = rowsHtml;
     }
 
-    // Select default method and sync CTA text
-    this.selectPaymentMethod(this.selectedPaymentMethod || 'upi');
-  }
-
     // Badge info
     const isDelivery = window.menuApp?.isDelivery || !this.tableNumber || this.tableNumber === 0;
     if (this.checkoutOrderTypeBadge) {
