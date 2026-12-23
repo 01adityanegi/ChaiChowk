@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
@@ -8,70 +9,303 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..800&family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
   <link rel="stylesheet" href="/static/css/tokens.css">
   <link rel="stylesheet" href="/static/css/base.css">
   <link rel="stylesheet" href="/static/css/intro.css">
   <link rel="stylesheet" href="/static/css/menu.css">
   <link rel="stylesheet" href="/static/css/arena.css">
 </head>
+
 <body class="theme-dark" data-page="customer">
   <!-- Inline SVG Sprite for Lucide icons (Embedded with <symbol> for perfect scaling) -->
   <div id="svg-sprite-container" aria-hidden="true" style="display:none;">
-    <svg xmlns="http://www.w3.org/2000/svg" style="display:none;" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <svg xmlns="http://www.w3.org/2000/svg" style="display:none;" stroke="currentColor" fill="none" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round">
       <defs>
-        <symbol id="icon-coffee" viewBox="0 0 24 24"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="2" x2="6" y2="4"/></symbol>
-        <symbol id="icon-cup-saucer" viewBox="0 0 24 24"><path d="M3 2v2"/><path d="M7 2v2"/><path d="M11 2v2"/><path d="M15 8h2a3 3 0 0 1 0 6h-2"/><path d="M2 8h13v7a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V8z"/><path d="M2 21h18"/></symbol>
-        <symbol id="icon-glass-water" viewBox="0 0 24 24"><path d="M15.2 22H8.8a2 2 0 0 1-2-1.79L5 3h14l-1.8 17.21A2 2 0 0 1 15.2 22z"/><path d="M6 12a5 5 0 0 1 6 0 5 5 0 0 0 6 0"/></symbol>
-        <symbol id="icon-sandwich" viewBox="0 0 24 24"><path d="m2.37 11.22 8.47-5.93a2 2 0 0 1 2.32 0l8.47 5.93a1 1 0 0 1 .44.83v2.9a1 1 0 0 1-1.44.88L12 11.5l-8.63 4.33A1 1 0 0 1 2 14.95v-2.9a1 1 0 0 1 .37-.83z"/><path d="M3 15v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/></symbol>
-        <symbol id="icon-utensils" viewBox="0 0 24 24"><path d="M18 2v6a3 3 0 0 1-3 3 3 3 0 0 1-3-3V2"/><path d="M15 2v10"/><path d="M15 12v10"/><path d="M7 2v20"/><path d="M4 2v6a3 3 0 0 0 6 0V2"/></symbol>
-        <symbol id="icon-cake" viewBox="0 0 24 24"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v3"/><path d="M12 8v3"/><path d="M17 8v3"/><path d="M7 4h.01"/><path d="M12 4h.01"/><path d="M17 4h.01"/></symbol>
-        <symbol id="icon-package" viewBox="0 0 24 24"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></symbol>
-        <symbol id="icon-sparkles" viewBox="0 0 24 24"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></symbol>
-        <symbol id="icon-shopping-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
-        <symbol id="icon-plus" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
-        <symbol id="icon-minus" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></symbol>
-        <symbol id="icon-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
-        <symbol id="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
-        <symbol id="icon-check-circle" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
-        <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
-        <symbol id="icon-chef-hat" viewBox="0 0 24 24"><path d="M6 13.8a4 4 0 0 1-3.3-3.8c0-2.2 1.8-4 4-4 .4 0 .8.1 1.2.2a5 5 0 0 1 9.6 1.8c.8-.4 1.7-.6 2.5-.6 2.2 0 4 1.8 4 4 0 1.6-.9 3-2.3 3.6"/><path d="M6 14h12v4a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-4z"/><line x1="6" y1="17" x2="18" y2="17"/></symbol>
-        <symbol id="icon-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
-        <symbol id="icon-receipt" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></symbol>
-        <symbol id="icon-droplet" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></symbol>
-        <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
-        <symbol id="icon-sliders" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></symbol>
-        <symbol id="icon-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
-        <symbol id="icon-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
-        <symbol id="icon-star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
-        <symbol id="icon-chevron-right" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></symbol>
-        <symbol id="icon-chevron-left" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></symbol>
-        <symbol id="icon-chevron-down" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></symbol>
-        <symbol id="icon-book-open" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
-        <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
-        <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
-        <symbol id="icon-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
-        <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
-        <symbol id="icon-alert-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></symbol>
-        <symbol id="icon-gamepad" viewBox="0 0 24 24"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/><rect width="20" height="12" x="2" y="6" rx="6"/></symbol>
-        <symbol id="icon-credit-card" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></symbol>
-        <symbol id="icon-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
-        <symbol id="icon-banknote" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></symbol>
-        <symbol id="icon-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
-        <symbol id="icon-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></symbol>
-        <symbol id="icon-log-in" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></symbol>
-        <symbol id="icon-send" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></symbol>
-        <symbol id="icon-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></symbol>
-        <symbol id="icon-crown" viewBox="0 0 24 24"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.203a4 4 0 0 1-3.86 2.928H8.713a4 4 0 0 1-3.86-2.928L2.019 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></symbol>
-        <symbol id="icon-play" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></symbol>
-        <symbol id="icon-disc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></symbol>
-        <symbol id="icon-zap" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
-        <symbol id="icon-dices" viewBox="0 0 24 24"><rect width="12" height="12" x="2" y="10" rx="2" ry="2"/><path d="m17.92 14 3.5-3.5a2.41 2.41 0 0 0 0-3.41l-4.5-4.5a2.41 2.41 0 0 0-3.41 0L10 6.08"/><line x1="6" y1="14" x2="6.01" y2="14"/><line x1="10" y1="18" x2="10.01" y2="18"/></symbol>
-        <symbol id="icon-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
-        <symbol id="icon-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
-        <symbol id="icon-qr-code" viewBox="0 0 24 24"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></symbol>
-        <symbol id="icon-bike" viewBox="0 0 24 24"><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/></symbol>
-        <symbol id="icon-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+        <symbol id="icon-coffee" viewBox="0 0 24 24">
+          <path d="M10 2v2" />
+          <path d="M14 2v2" />
+          <path d="M18 8h1a4 4 0 0 1 0 8h-1" />
+          <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z" />
+          <line x1="6" y1="2" x2="6" y2="4" />
+        </symbol>
+        <symbol id="icon-cup-saucer" viewBox="0 0 24 24">
+          <path d="M3 2v2" />
+          <path d="M7 2v2" />
+          <path d="M11 2v2" />
+          <path d="M15 8h2a3 3 0 0 1 0 6h-2" />
+          <path d="M2 8h13v7a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V8z" />
+          <path d="M2 21h18" />
+        </symbol>
+        <symbol id="icon-glass-water" viewBox="0 0 24 24">
+          <path d="M15.2 22H8.8a2 2 0 0 1-2-1.79L5 3h14l-1.8 17.21A2 2 0 0 1 15.2 22z" />
+          <path d="M6 12a5 5 0 0 1 6 0 5 5 0 0 0 6 0" />
+        </symbol>
+        <symbol id="icon-sandwich" viewBox="0 0 24 24">
+          <path
+            d="m2.37 11.22 8.47-5.93a2 2 0 0 1 2.32 0l8.47 5.93a1 1 0 0 1 .44.83v2.9a1 1 0 0 1-1.44.88L12 11.5l-8.63 4.33A1 1 0 0 1 2 14.95v-2.9a1 1 0 0 1 .37-.83z" />
+          <path d="M3 15v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3" />
+        </symbol>
+        <symbol id="icon-utensils" viewBox="0 0 24 24">
+          <path d="M18 2v6a3 3 0 0 1-3 3 3 3 0 0 1-3-3V2" />
+          <path d="M15 2v10" />
+          <path d="M15 12v10" />
+          <path d="M7 2v20" />
+          <path d="M4 2v6a3 3 0 0 0 6 0V2" />
+        </symbol>
+        <symbol id="icon-cake" viewBox="0 0 24 24">
+          <path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8" />
+          <path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1" />
+          <path d="M2 21h20" />
+          <path d="M7 8v3" />
+          <path d="M12 8v3" />
+          <path d="M17 8v3" />
+          <path d="M7 4h.01" />
+          <path d="M12 4h.01" />
+          <path d="M17 4h.01" />
+        </symbol>
+        <symbol id="icon-package" viewBox="0 0 24 24">
+          <line x1="16.5" y1="9.4" x2="7.5" y2="4.21" />
+          <path
+            d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+          <line x1="12" y1="22.08" x2="12" y2="12" />
+        </symbol>
+        <symbol id="icon-sparkles" viewBox="0 0 24 24">
+          <path
+            d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3z" />
+          <path d="M5 3v4" />
+          <path d="M19 17v4" />
+          <path d="M3 5h4" />
+          <path d="M17 19h4" />
+        </symbol>
+        <symbol id="icon-shopping-bag" viewBox="0 0 24 24">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+          <path d="M3 6h18" />
+          <path d="M16 10a4 4 0 0 1-8 0" />
+        </symbol>
+        <symbol id="icon-plus" viewBox="0 0 24 24">
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </symbol>
+        <symbol id="icon-minus" viewBox="0 0 24 24">
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </symbol>
+        <symbol id="icon-x" viewBox="0 0 24 24">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </symbol>
+        <symbol id="icon-check" viewBox="0 0 24 24">
+          <polyline points="20 6 9 17 4 12" />
+        </symbol>
+        <symbol id="icon-check-circle" viewBox="0 0 24 24">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+          <polyline points="22 4 12 14.01 9 11.01" />
+        </symbol>
+        <symbol id="icon-clock" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10" />
+          <polyline points="12 6 12 12 16 14" />
+        </symbol>
+        <symbol id="icon-chef-hat" viewBox="0 0 24 24">
+          <path
+            d="M6 13.8a4 4 0 0 1-3.3-3.8c0-2.2 1.8-4 4-4 .4 0 .8.1 1.2.2a5 5 0 0 1 9.6 1.8c.8-.4 1.7-.6 2.5-.6 2.2 0 4 1.8 4 4 0 1.6-.9 3-2.3 3.6" />
+          <path d="M6 14h12v4a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-4z" />
+          <line x1="6" y1="17" x2="18" y2="17" />
+        </symbol>
+        <symbol id="icon-bell" viewBox="0 0 24 24">
+          <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+          <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+        </symbol>
+        <symbol id="icon-receipt" viewBox="0 0 24 24">
+          <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+          <path d="M14 8H8" />
+          <path d="M16 12H8" />
+          <path d="M13 16H8" />
+        </symbol>
+        <symbol id="icon-droplet" viewBox="0 0 24 24">
+          <path
+            d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z" />
+        </symbol>
+        <symbol id="icon-search" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </symbol>
+        <symbol id="icon-sliders" viewBox="0 0 24 24">
+          <line x1="4" y1="21" x2="4" y2="14" />
+          <line x1="4" y1="10" x2="4" y2="3" />
+          <line x1="12" y1="21" x2="12" y2="12" />
+          <line x1="12" y1="8" x2="12" y2="3" />
+          <line x1="20" y1="21" x2="20" y2="16" />
+          <line x1="20" y1="12" x2="20" y2="3" />
+          <line x1="1" y1="14" x2="7" y2="14" />
+          <line x1="9" y1="8" x2="15" y2="8" />
+          <line x1="17" y1="16" x2="23" y2="16" />
+        </symbol>
+        <symbol id="icon-heart" viewBox="0 0 24 24">
+          <path
+            d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+        </symbol>
+        <symbol id="icon-rotate-ccw" viewBox="0 0 24 24">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+        </symbol>
+        <symbol id="icon-star" viewBox="0 0 24 24">
+          <polygon
+            points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+        </symbol>
+        <symbol id="icon-chevron-right" viewBox="0 0 24 24">
+          <polyline points="9 18 15 12 9 6" />
+        </symbol>
+        <symbol id="icon-chevron-left" viewBox="0 0 24 24">
+          <polyline points="15 18 9 12 15 6" />
+        </symbol>
+        <symbol id="icon-chevron-down" viewBox="0 0 24 24">
+          <polyline points="6 9 12 15 18 9" />
+        </symbol>
+        <symbol id="icon-book-open" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+        </symbol>
+        <symbol id="icon-wallet" viewBox="0 0 24 24">
+          <path
+            d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+          <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+        </symbol>
+        <symbol id="icon-sun" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2" />
+          <path d="M12 20v2" />
+          <path d="m4.93 4.93 1.41 1.41" />
+          <path d="m17.66 17.66 1.41 1.41" />
+          <path d="M2 12h2" />
+          <path d="M20 12h2" />
+          <path d="m6.34 17.66-1.41 1.41" />
+          <path d="m19.07 4.93-1.41 1.41" />
+        </symbol>
+        <symbol id="icon-moon" viewBox="0 0 24 24">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </symbol>
+        <symbol id="icon-flame" viewBox="0 0 24 24">
+          <path
+            d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+        </symbol>
+        <symbol id="icon-info" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="16" x2="12" y2="12" />
+          <line x1="12" y1="8" x2="12.01" y2="8" />
+        </symbol>
+        <symbol id="icon-alert-circle" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </symbol>
+        <symbol id="icon-gamepad" viewBox="0 0 24 24">
+          <line x1="6" y1="12" x2="10" y2="12" />
+          <line x1="8" y1="10" x2="8" y2="14" />
+          <line x1="15" y1="13" x2="15.01" y2="13" />
+          <line x1="18" y1="11" x2="18.01" y2="11" />
+          <rect width="20" height="12" x="2" y="6" rx="6" />
+        </symbol>
+        <symbol id="icon-credit-card" viewBox="0 0 24 24">
+          <rect width="20" height="14" x="2" y="5" rx="2" />
+          <line x1="2" y1="10" x2="22" y2="10" />
+        </symbol>
+        <symbol id="icon-lock" viewBox="0 0 24 24">
+          <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </symbol>
+        <symbol id="icon-banknote" viewBox="0 0 24 24">
+          <rect width="20" height="12" x="2" y="6" rx="2" />
+          <circle cx="12" cy="12" r="2" />
+          <path d="M6 12h.01M18 12h.01" />
+        </symbol>
+        <symbol id="icon-shield-check" viewBox="0 0 24 24">
+          <path
+            d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+          <path d="m9 12 2 2 4-4" />
+        </symbol>
+        <symbol id="icon-share" viewBox="0 0 24 24">
+          <circle cx="18" cy="5" r="3" />
+          <circle cx="6" cy="12" r="3" />
+          <circle cx="18" cy="19" r="3" />
+          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+          <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+        </symbol>
+        <symbol id="icon-log-in" viewBox="0 0 24 24">
+          <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+          <polyline points="10 17 15 12 10 7" />
+          <line x1="15" y1="12" x2="3" y2="12" />
+        </symbol>
+        <symbol id="icon-send" viewBox="0 0 24 24">
+          <line x1="22" y1="2" x2="11" y2="13" />
+          <polygon points="22 2 15 22 11 13 2 9 22 2" />
+        </symbol>
+        <symbol id="icon-trophy" viewBox="0 0 24 24">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+          <path d="M4 22h16" />
+          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+        </symbol>
+        <symbol id="icon-crown" viewBox="0 0 24 24">
+          <path
+            d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.203a4 4 0 0 1-3.86 2.928H8.713a4 4 0 0 1-3.86-2.928L2.019 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z" />
+          <path d="M5 21h14" />
+        </symbol>
+        <symbol id="icon-play" viewBox="0 0 24 24">
+          <polygon points="5 3 19 12 5 21 5 3" />
+        </symbol>
+        <symbol id="icon-disc" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10" />
+          <circle cx="12" cy="12" r="3" />
+        </symbol>
+        <symbol id="icon-zap" viewBox="0 0 24 24">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+        </symbol>
+        <symbol id="icon-dices" viewBox="0 0 24 24">
+          <rect width="12" height="12" x="2" y="10" rx="2" ry="2" />
+          <path d="m17.92 14 3.5-3.5a2.41 2.41 0 0 0 0-3.41l-4.5-4.5a2.41 2.41 0 0 0-3.41 0L10 6.08" />
+          <line x1="6" y1="14" x2="6.01" y2="14" />
+          <line x1="10" y1="18" x2="10.01" y2="18" />
+        </symbol>
+        <symbol id="icon-camera" viewBox="0 0 24 24">
+          <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+          <circle cx="12" cy="13" r="3" />
+        </symbol>
+        <symbol id="icon-image" viewBox="0 0 24 24">
+          <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+          <circle cx="9" cy="9" r="2" />
+          <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+        </symbol>
+        <symbol id="icon-qr-code" viewBox="0 0 24 24">
+          <rect width="5" height="5" x="3" y="3" rx="1" />
+          <rect width="5" height="5" x="16" y="3" rx="1" />
+          <rect width="5" height="5" x="3" y="16" rx="1" />
+          <path d="M21 16h-3a2 2 0 0 0-2 2v3" />
+          <path d="M21 21v.01" />
+          <path d="M12 7v3a2 2 0 0 1-2 2H7" />
+          <path d="M3 12h.01" />
+          <path d="M12 3h.01" />
+          <path d="M12 16v.01" />
+          <path d="M16 12h1" />
+          <path d="M21 12v.01" />
+          <path d="M12 21v-1" />
+        </symbol>
+        <symbol id="icon-bike" viewBox="0 0 24 24">
+          <circle cx="18.5" cy="17.5" r="3.5" />
+          <circle cx="5.5" cy="17.5" r="3.5" />
+          <circle cx="15" cy="5" r="1" />
+          <path d="M12 17.5V14l-3-3 4-3 2 3h2" />
+        </symbol>
+        <symbol id="icon-map-pin" viewBox="0 0 24 24">
+          <path
+            d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+          <circle cx="12" cy="10" r="3" />
+        </symbol>
       </defs>
     </svg>
   </div>
@@ -85,12 +319,16 @@
       <!-- Top bar during intro (Front QR Scanner & Skip Intro) -->
       <div id="intro-topbar">
         <button id="front-scan-qr-btn" class="intro-skip-pill scan-pill" aria-label="Scan Table QR Code">
-          <svg width="15" height="15" aria-hidden="true"><use href="#icon-camera"/></svg>
+          <svg width="15" height="15" aria-hidden="true">
+            <use href="#icon-camera" />
+          </svg>
           <span>Scan <span class="hide-mobile">Table </span>QR</span>
         </button>
         <button id="intro-skip-btn" class="intro-skip-pill" aria-label="Skip cinematic intro">
           <span>Skip<span class="hide-mobile"> Intro</span></span>
-          <svg width="14" height="14" aria-hidden="true"><use href="#icon-chevron-right"/></svg>
+          <svg width="14" height="14" aria-hidden="true">
+            <use href="#icon-chevron-right" />
+          </svg>
         </button>
       </div>
 
@@ -106,7 +344,9 @@
       <!-- Final hotspot CTA over table / menu card -->
       <div id="intro-hotspot-container" class="intro-hotspots" hidden>
         <button id="intro-open-menu-btn" class="btn btn-primary intro-cta-pulse" aria-label="Open cafe menu">
-          <svg width="20" height="20" aria-hidden="true"><use href="#icon-book-open"/></svg>
+          <svg width="20" height="20" aria-hidden="true">
+            <use href="#icon-book-open" />
+          </svg>
           <span>Open Menu</span>
         </button>
       </div>
@@ -117,8 +357,9 @@
           <h1 class="intro-logo font-display">Chai Chowk</h1>
           <div class="intro-spinner-ring" aria-hidden="true">
             <svg viewBox="0 0 50 50">
-              <circle cx="25" cy="25" r="20" fill="none" stroke="var(--line)" stroke-width="3"/>
-              <circle id="intro-loader-progress" cx="25" cy="25" r="20" fill="none" stroke="var(--copper)" stroke-width="3" stroke-dasharray="125.6" stroke-dashoffset="125.6"/>
+              <circle cx="25" cy="25" r="20" fill="none" stroke="var(--line)" stroke-width="3" />
+              <circle id="intro-loader-progress" cx="25" cy="25" r="20" fill="none" stroke="var(--copper)"
+                stroke-width="3" stroke-dasharray="125.6" stroke-dashoffset="125.6" />
             </svg>
           </div>
           <p id="intro-loader-label" class="text-sm text-muted">Opening the door...</p>
@@ -134,7 +375,9 @@
           <div class="brand-group">
             <span class="brand-title font-display">Chai Chowk</span>
             <span class="table-pill" id="header-table-badge">
-              <svg width="14" height="14" aria-hidden="true"><use href="#icon-coffee"/></svg>
+              <svg width="14" height="14" aria-hidden="true">
+                <use href="#icon-coffee" />
+              </svg>
               <span id="header-table-text">Table</span>
             </span>
           </div>
@@ -142,38 +385,57 @@
 
         <div class="header-right">
           <!-- Order History button -->
-          <button id="header-history-btn" class="btn btn-ghost btn-sm header-nav-btn" aria-label="Order History & Previous Orders">
-            <svg width="18" height="18" aria-hidden="true"><use href="#icon-receipt"/></svg>
+          <button id="header-history-btn" class="btn btn-ghost btn-sm header-nav-btn"
+            aria-label="Order History & Previous Orders">
+            <svg width="18" height="18" aria-hidden="true">
+              <use href="#icon-receipt" />
+            </svg>
             <span class="hide-mobile">History</span>
             <span id="header-history-badge" class="badge-dot" hidden></span>
           </button>
 
           <!-- Service requests button -->
-          <button id="service-trigger-btn" class="btn btn-ghost btn-sm header-nav-btn" aria-label="Service requests (Call waiter, water, bill)">
-            <svg width="18" height="18" aria-hidden="true"><use href="#icon-bell"/></svg>
+          <button id="service-trigger-btn" class="btn btn-ghost btn-sm header-nav-btn"
+            aria-label="Service requests (Call waiter, water, bill)">
+            <svg width="18" height="18" aria-hidden="true">
+              <use href="#icon-bell" />
+            </svg>
             <span class="hide-mobile">Service</span>
           </button>
 
           <!-- Arena (multiplayer games) button -->
-          <button id="arena-trigger-btn" class="btn btn-ghost btn-sm header-nav-btn" aria-label="Open Social Table Arena">
-            <svg width="18" height="18" aria-hidden="true"><use href="#icon-gamepad"/></svg>
+          <button id="arena-trigger-btn" class="btn btn-ghost btn-sm header-nav-btn"
+            aria-label="Open Social Table Arena">
+            <svg width="18" height="18" aria-hidden="true">
+              <use href="#icon-gamepad" />
+            </svg>
             <span class="hide-mobile">Arena</span>
           </button>
 
           <!-- Replay intro button -->
-          <button id="replay-intro-btn" class="btn btn-ghost btn-icon" aria-label="Replay cafe entrance animation" title="Replay Intro">
-            <svg width="18" height="18" aria-hidden="true"><use href="#icon-rotate-ccw"/></svg>
+          <button id="replay-intro-btn" class="btn btn-ghost btn-icon" aria-label="Replay cafe entrance animation"
+            title="Replay Intro">
+            <svg width="18" height="18" aria-hidden="true">
+              <use href="#icon-rotate-ccw" />
+            </svg>
           </button>
 
           <!-- Theme toggle -->
-          <button id="theme-toggle-btn" class="btn btn-ghost btn-icon" aria-label="Toggle light and dark theme" title="Toggle Theme">
-            <svg width="18" height="18" class="theme-icon-dark" aria-hidden="true"><use href="#icon-sun"/></svg>
-            <svg width="18" height="18" class="theme-icon-light" aria-hidden="true" style="display:none;"><use href="#icon-moon"/></svg>
+          <button id="theme-toggle-btn" class="btn btn-ghost btn-icon" aria-label="Toggle light and dark theme"
+            title="Toggle Theme">
+            <svg width="18" height="18" class="theme-icon-dark" aria-hidden="true">
+              <use href="#icon-sun" />
+            </svg>
+            <svg width="18" height="18" class="theme-icon-light" aria-hidden="true" style="display:none;">
+              <use href="#icon-moon" />
+            </svg>
           </button>
 
           <!-- Cart button -->
           <button id="cart-trigger-btn" class="btn btn-primary btn-sm cart-btn" aria-label="View shopping cart">
-            <svg width="18" height="18" aria-hidden="true"><use href="#icon-shopping-bag"/></svg>
+            <svg width="18" height="18" aria-hidden="true">
+              <use href="#icon-shopping-bag" />
+            </svg>
             <span id="cart-badge-count" class="cart-count-badge" hidden>0</span>
             <span id="cart-header-total" class="cart-total-text">Rs. 0</span>
           </button>
@@ -189,7 +451,9 @@
           </div>
           <button id="view-active-order-btn" class="btn btn-secondary btn-sm">
             <span>Track Order</span>
-            <svg width="14" height="14" aria-hidden="true"><use href="#icon-chevron-right"/></svg>
+            <svg width="14" height="14" aria-hidden="true">
+              <use href="#icon-chevron-right" />
+            </svg>
           </button>
         </div>
       </section>
@@ -203,10 +467,15 @@
             <p class="hero-subtitle">Single-origin coffees, slow-brewed chais, and artisanal bites at your table.</p>
           </div>
           <div class="search-bar-wrapper">
-            <svg class="search-icon" width="18" height="18" aria-hidden="true"><use href="#icon-search"/></svg>
-            <input id="menu-search-input" type="search" class="search-input" placeholder="Search chais, coffees, snacks..." aria-label="Search menu items">
+            <svg class="search-icon" width="18" height="18" aria-hidden="true">
+              <use href="#icon-search" />
+            </svg>
+            <input id="menu-search-input" type="search" class="search-input"
+              placeholder="Search chais, coffees, snacks..." aria-label="Search menu items">
             <button id="search-clear-btn" class="search-clear-btn" aria-label="Clear search" hidden>
-              <svg width="14" height="14" aria-hidden="true"><use href="#icon-x"/></svg>
+              <svg width="14" height="14" aria-hidden="true">
+                <use href="#icon-x" />
+              </svg>
             </button>
           </div>
         </section>
@@ -217,26 +486,37 @@
           <div class="ai-spotlight-content">
             <div class="ai-spotlight-header">
               <div class="ai-badge">
-                <svg width="14" height="14" aria-hidden="true"><use href="#icon-sparkles"/></svg>
+                <svg width="14" height="14" aria-hidden="true">
+                  <use href="#icon-sparkles" />
+                </svg>
                 <span>AI Culinary Assistant</span>
               </div>
               <span class="text-xs text-muted">Smart Taste Match</span>
             </div>
             <h2 class="ai-spotlight-title font-display">Not sure what to order? Let AI pick for your table</h2>
             <div class="ai-quick-input-box">
-              <svg width="18" height="18" class="text-copper" aria-hidden="true"><use href="#icon-sparkles"/></svg>
-              <input type="text" id="ai-spotlight-input" class="ai-spotlight-input" placeholder="e.g. Something spicy and cheesy under Rs. 200..." aria-label="Ask AI for food suggestions">
+              <svg width="18" height="18" class="text-copper" aria-hidden="true">
+                <use href="#icon-sparkles" />
+              </svg>
+              <input type="text" id="ai-spotlight-input" class="ai-spotlight-input"
+                placeholder="e.g. Something spicy and cheesy under Rs. 200..." aria-label="Ask AI for food suggestions">
               <button type="button" id="ai-spotlight-submit" class="btn btn-primary btn-sm">
                 <span>Recommend</span>
-                <svg width="14" height="14" aria-hidden="true"><use href="#icon-send"/></svg>
+                <svg width="14" height="14" aria-hidden="true">
+                  <use href="#icon-send" />
+                </svg>
               </button>
             </div>
             <div class="ai-prompt-pills-row">
               <span class="text-xs text-muted">Try:</span>
-              <button type="button" class="ai-quick-pill" data-query="Rich hot chai with spicy fried snack">Spicy snack + Chai</button>
-              <button type="button" class="ai-quick-pill" data-query="A refreshing cold coffee not too sweet">Cold brew & dessert</button>
-              <button type="button" class="ai-quick-pill" data-query="Healthy vegan snack under Rs 250">Healthy vegan pick</button>
-              <button type="button" class="ai-quick-pill" data-query="Chef special dinner for two">Chef recommendations</button>
+              <button type="button" class="ai-quick-pill" data-query="Rich hot chai with spicy fried snack">Spicy snack
+                + Chai</button>
+              <button type="button" class="ai-quick-pill" data-query="A refreshing cold coffee not too sweet">Cold brew
+                & dessert</button>
+              <button type="button" class="ai-quick-pill" data-query="Healthy vegan snack under Rs 250">Healthy vegan
+                pick</button>
+              <button type="button" class="ai-quick-pill" data-query="Chef special dinner for two">Chef
+                recommendations</button>
             </div>
           </div>
         </section>
@@ -260,11 +540,15 @@
             <button class="chip" data-filter="gluten_free" aria-pressed="false">Gluten-Free</button>
             <button class="chip" data-filter="nut_free" aria-pressed="false">Nut-Free</button>
             <button class="chip" data-filter="spicy" aria-pressed="false">
-              <svg width="12" height="12" aria-hidden="true"><use href="#icon-flame"/></svg>
+              <svg width="12" height="12" aria-hidden="true">
+                <use href="#icon-flame" />
+              </svg>
               Spicy
             </button>
             <button class="chip" data-filter="bestseller" aria-pressed="false">
-              <svg width="12" height="12" aria-hidden="true"><use href="#icon-star"/></svg>
+              <svg width="12" height="12" aria-hidden="true">
+                <use href="#icon-star" />
+              </svg>
               Bestseller
             </button>
           </div>
@@ -284,8 +568,11 @@
       </main>
 
       <!-- Floating AI Culinary Assistant Button -->
-      <button id="ai-chat-btn" class="floating-ai-btn" aria-label="Open AI Culinary Assistant" title="AI Food Assistant">
-        <svg width="22" height="22" aria-hidden="true"><use href="#icon-sparkles"/></svg>
+      <button id="ai-chat-btn" class="floating-ai-btn" aria-label="Open AI Culinary Assistant"
+        title="AI Food Assistant">
+        <svg width="22" height="22" aria-hidden="true">
+          <use href="#icon-sparkles" />
+        </svg>
         <span class="ai-btn-text">Ask AI</span>
       </button>
 
@@ -298,14 +585,18 @@
       <nav id="mobile-bottom-bar" class="mobile-bottom-bar" aria-label="Mobile Navigation">
         <button type="button" class="mobile-nav-item active" data-nav="menu" aria-label="Browse Menu">
           <div class="mobile-nav-icon-wrap">
-            <svg width="20" height="20" aria-hidden="true"><use href="#icon-book-open"/></svg>
+            <svg width="20" height="20" aria-hidden="true">
+              <use href="#icon-book-open" />
+            </svg>
           </div>
           <span class="mobile-nav-label">Menu</span>
         </button>
 
         <button type="button" class="mobile-nav-item" data-nav="orders" aria-label="View Order History">
           <div class="mobile-nav-icon-wrap">
-            <svg width="20" height="20" aria-hidden="true"><use href="#icon-receipt"/></svg>
+            <svg width="20" height="20" aria-hidden="true">
+              <use href="#icon-receipt" />
+            </svg>
             <span id="mobile-orders-badge" class="mobile-nav-badge-dot" hidden></span>
           </div>
           <span class="mobile-nav-label">Orders</span>
@@ -313,21 +604,27 @@
 
         <button type="button" class="mobile-nav-item" data-nav="service" aria-label="Call Waiter or Service">
           <div class="mobile-nav-icon-wrap">
-            <svg width="20" height="20" aria-hidden="true"><use href="#icon-bell"/></svg>
+            <svg width="20" height="20" aria-hidden="true">
+              <use href="#icon-bell" />
+            </svg>
           </div>
           <span class="mobile-nav-label">Service</span>
         </button>
 
         <button type="button" class="mobile-nav-item" data-nav="arena" aria-label="Play Games in Table Arena">
           <div class="mobile-nav-icon-wrap">
-            <svg width="20" height="20" aria-hidden="true"><use href="#icon-gamepad"/></svg>
+            <svg width="20" height="20" aria-hidden="true">
+              <use href="#icon-gamepad" />
+            </svg>
           </div>
           <span class="mobile-nav-label">Arena</span>
         </button>
 
         <button type="button" class="mobile-nav-item mobile-nav-cart" data-nav="cart" aria-label="Open Shopping Cart">
           <div class="mobile-nav-icon-wrap">
-            <svg width="20" height="20" aria-hidden="true"><use href="#icon-shopping-bag"/></svg>
+            <svg width="20" height="20" aria-hidden="true">
+              <use href="#icon-shopping-bag" />
+            </svg>
             <span id="mobile-cart-badge" class="mobile-nav-badge-count" hidden>0</span>
           </div>
           <span class="mobile-nav-label" id="mobile-cart-label">Cart</span>
@@ -345,7 +642,9 @@
           <p id="modal-item-price" class="text-copper font-semibold">Rs. 0</p>
         </div>
         <button id="modal-close-btn" class="btn btn-ghost btn-icon" aria-label="Close modal">
-          <svg width="20" height="20" aria-hidden="true"><use href="#icon-x"/></svg>
+          <svg width="20" height="20" aria-hidden="true">
+            <use href="#icon-x" />
+          </svg>
         </button>
       </div>
 
@@ -357,14 +656,18 @@
 
         <div class="field-group mt-4">
           <label for="modal-special-note" class="field-label">Special instructions</label>
-          <input id="modal-special-note" type="text" class="field-input" maxlength="200" placeholder="e.g. Less sugar, extra hot...">
+          <input id="modal-special-note" type="text" class="field-input" maxlength="200"
+            placeholder="e.g. Less sugar, extra hot...">
         </div>
 
         <div class="field-group mt-3">
-          <label class="checkbox-label flex items-center gap-2 cursor-pointer p-2 rounded" style="background: rgba(200, 119, 62, 0.08); border: 1px solid var(--line);">
+          <label class="checkbox-label flex items-center gap-2 cursor-pointer p-2 rounded"
+            style="background: rgba(200, 119, 62, 0.08); border: 1px solid var(--line);">
             <input type="checkbox" id="modal-pack-item-home">
             <span class="text-xs font-semibold text-cream flex items-center gap-1">
-              <svg width="14" height="14" class="text-copper"><use href="#icon-package"/></svg>
+              <svg width="14" height="14" class="text-copper">
+                <use href="#icon-package" />
+              </svg>
               <span>Pack this item for home (Takeaway Parcel)</span>
             </span>
           </label>
@@ -374,11 +677,15 @@
           <span class="text-sm font-medium">Quantity</span>
           <div class="qty-stepper">
             <button id="qty-minus-btn" class="btn btn-secondary btn-icon" aria-label="Decrease quantity">
-              <svg width="14" height="14" aria-hidden="true"><use href="#icon-minus"/></svg>
+              <svg width="14" height="14" aria-hidden="true">
+                <use href="#icon-minus" />
+              </svg>
             </button>
             <span id="qty-display" class="qty-value">1</span>
             <button id="qty-plus-btn" class="btn btn-secondary btn-icon" aria-label="Increase quantity">
-              <svg width="14" height="14" aria-hidden="true"><use href="#icon-plus"/></svg>
+              <svg width="14" height="14" aria-hidden="true">
+                <use href="#icon-plus" />
+              </svg>
             </button>
           </div>
         </div>
@@ -402,7 +709,9 @@
           <span id="cart-guest-tag" class="badge badge-copper">Guest</span>
         </div>
         <button id="cart-close-btn" class="btn btn-ghost btn-icon" aria-label="Close cart">
-          <svg width="20" height="20" aria-hidden="true"><use href="#icon-x"/></svg>
+          <svg width="20" height="20" aria-hidden="true">
+            <use href="#icon-x" />
+          </svg>
         </button>
       </div>
 
@@ -413,7 +722,8 @@
       <div class="cart-summary-section">
         <!-- Coupon code input -->
         <div class="coupon-row">
-          <input id="cart-coupon-input" type="text" class="field-input coupon-input" placeholder="Coupon Code (e.g. WELCOME50)">
+          <input id="cart-coupon-input" type="text" class="field-input coupon-input"
+            placeholder="Coupon Code (e.g. WELCOME50)">
           <button id="cart-apply-coupon-btn" class="btn btn-secondary btn-sm">Apply</button>
         </div>
         <div id="cart-coupon-msg" class="text-xs text-sage mt-1" hidden></div>
@@ -440,41 +750,57 @@
         </div>
 
         <!-- Dining / Pack for Home Packaging Option -->
-        <div id="cart-dining-option-section" class="card p-3 mt-3 text-left" style="background:var(--bg-surface); border:1px solid var(--line); border-radius:var(--radius-lg);">
+        <div id="cart-dining-option-section" class="card p-3 mt-3 text-left"
+          style="background:var(--bg-surface); border:1px solid var(--line); border-radius:var(--radius-lg);">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-semibold text-muted uppercase tracking-wider">Order Preference</span>
             <span class="badge badge-amber text-xs" id="pack-home-badge" hidden>Takeaway Parcel</span>
           </div>
           <div class="flex gap-2">
             <button type="button" class="btn btn-secondary btn-sm flex-1 dining-option-btn active" id="opt-dine-in">
-              <svg width="14" height="14"><use href="#icon-coffee"/></svg>
+              <svg width="14" height="14">
+                <use href="#icon-coffee" />
+              </svg>
               <span>Dine In (Table)</span>
             </button>
             <button type="button" class="btn btn-secondary btn-sm flex-1 dining-option-btn" id="opt-pack-home">
-              <svg width="14" height="14"><use href="#icon-package"/></svg>
+              <svg width="14" height="14">
+                <use href="#icon-package" />
+              </svg>
               <span>Pack for Home</span>
             </button>
           </div>
           <p id="pack-home-note" class="text-xs text-muted mt-2" hidden>
-            <svg width="14" height="14" class="text-amber" style="display:inline; vertical-align:-2px; margin-right:4px;"><use href="#icon-package"/></svg><strong>Pack for Home:</strong> Kitchen will prepare your entire order in spill-proof takeaway packaging to carry home.
+            <svg width="14" height="14" class="text-amber"
+              style="display:inline; vertical-align:-2px; margin-right:4px;">
+              <use href="#icon-package" />
+            </svg><strong>Pack for Home:</strong> Kitchen will prepare your entire order in spill-proof takeaway
+            packaging to carry home.
           </p>
         </div>
 
         <!-- Home Delivery Address & Contact Section (Shown in Delivery mode) -->
-        <div id="cart-delivery-section" class="card p-3 mt-3 text-left" style="background:var(--bg-surface); border:1px solid var(--line); border-radius:var(--radius-lg);" hidden>
+        <div id="cart-delivery-section" class="card p-3 mt-3 text-left"
+          style="background:var(--bg-surface); border:1px solid var(--line); border-radius:var(--radius-lg);" hidden>
           <div class="flex items-center gap-2 mb-2 text-copper font-semibold text-xs uppercase tracking-wider">
-            <svg width="15" height="15"><use href="#icon-bike"/></svg>
+            <svg width="15" height="15">
+              <use href="#icon-bike" />
+            </svg>
             <span>Home Delivery Details</span>
           </div>
           <div class="flex flex-col gap-2">
             <input type="text" id="delivery-name-input" class="field-input text-xs" placeholder="Full Name *" required>
-            <input type="tel" id="delivery-phone-input" class="field-input text-xs" placeholder="Mobile / Contact Number *" required>
-            <textarea id="delivery-address-input" class="field-input text-xs" rows="2" placeholder="Complete Delivery Address (House/Flat, Street, Landmark) *" required></textarea>
+            <input type="tel" id="delivery-phone-input" class="field-input text-xs"
+              placeholder="Mobile / Contact Number *" required>
+            <textarea id="delivery-address-input" class="field-input text-xs" rows="2"
+              placeholder="Complete Delivery Address (House/Flat, Street, Landmark) *" required></textarea>
           </div>
         </div>
 
         <button id="cart-order-btn" class="btn btn-primary btn-full mt-4">
-          <svg width="18" height="18" aria-hidden="true"><use href="#icon-chef-hat"/></svg>
+          <svg width="18" height="18" aria-hidden="true">
+            <use href="#icon-chef-hat" />
+          </svg>
           <span id="cart-order-btn-text">Send Order to Kitchen</span>
         </button>
       </div>
@@ -485,15 +811,17 @@
   <div id="order-confirm-modal" class="modal-overlay" hidden>
     <div class="modal-sheet checkout-payment-sheet" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
       <div class="modal-handle-bar" aria-hidden="true"></div>
-      
+
       <!-- Checkout Header with Luxury Badge -->
-      <div class="checkout-header-bar flex items-center justify-between pb-3">
+      <div class="checkout-header-bar checkout-sheet-header flex items-center justify-between pb-3">
         <div class="flex items-center gap-3">
           <div class="checkout-header-icon-box">
-            <svg width="22" height="22" class="text-copper"><use href="#icon-credit-card"/></svg>
+            <svg width="22" height="22" class="text-copper">
+              <use href="#icon-credit-card" />
+            </svg>
           </div>
           <div>
-            <h2 id="confirm-title" class="font-display text-xl text-cream m-0">Order & Payment</h2>
+            <h2 id="confirm-title" class="font-display text-xl text-cream m-0">Order &amp; Payment</h2>
             <div class="checkout-order-pill mt-0.5">
               <span class="pulse-dot" aria-hidden="true"></span>
               <span id="confirm-order-type-badge">Dine-In • Table 4 Tab</span>
@@ -501,18 +829,22 @@
           </div>
         </div>
         <button id="confirm-cancel-btn" class="btn-close-modal" aria-label="Close checkout" type="button">
-          <svg width="18" height="18" aria-hidden="true"><use href="#icon-x"/></svg>
+          <svg width="18" height="18" aria-hidden="true">
+            <use href="#icon-x" />
+          </svg>
         </button>
       </div>
 
-      <div class="modal-body py-2">
+      <div class="modal-body checkout-sheet-body py-2">
         <!-- Luxury Order Bill Summary Card -->
         <div class="checkout-summary-card mb-3.5">
           <div class="flex justify-between items-center mb-1">
             <span class="checkout-item-badge" id="checkout-item-count">Order Items</span>
             <button type="button" class="checkout-breakdown-toggle" id="toggle-breakdown-btn">
               <span id="breakdown-btn-text">View Items</span>
-              <svg width="12" height="12" class="toggle-chevron" id="breakdown-chevron"><use href="#icon-chevron-down"/></svg>
+              <svg width="12" height="12" class="toggle-chevron" id="breakdown-chevron">
+                <use href="#icon-chevron-down" />
+              </svg>
             </button>
           </div>
 
@@ -524,7 +856,7 @@
           <div class="flex justify-between items-baseline">
             <div>
               <span class="text-xs font-semibold uppercase tracking-wider text-muted block">Total Payable</span>
-              <span class="text-xs text-sage font-medium">5% GST Included</span>
+              <div id="checkout-breakup-pill" class="text-xs text-sage font-medium mt-0.5">Items + 5% GST Included</div>
             </div>
             <span id="checkout-total-display" class="font-display text-2xl text-copper font-bold">Rs. 0.00</span>
           </div>
@@ -535,110 +867,139 @@
           <div class="checkout-section-header flex items-center justify-between mb-2">
             <span class="checkout-section-title">SELECT PAYMENT METHOD</span>
             <span class="checkout-security-chip">
-              <svg width="12" height="12" class="text-copper"><use href="#icon-lock"/></svg>
-              <span>Bank-Grade Encryption</span>
+              <svg width="12" height="12" class="text-copper">
+                <use href="#icon-lock" />
+              </svg>
+              <span>Payments secured by Razorpay</span>
             </span>
           </div>
 
           <div class="payment-methods-grid flex flex-col gap-2.5" role="radiogroup" aria-label="Payment Method">
             <!-- 1. UPI Option -->
             <div class="payment-method-card active" data-method="upi" tabindex="0" role="radio" aria-checked="true">
-              <div class="flex items-center justify-between">
+              <div class="payment-method-header flex items-center justify-between">
                 <div class="flex items-center gap-3">
                   <div class="payment-method-icon-box upi-icon-box">
-                    <svg width="20" height="20" class="text-copper"><use href="#icon-zap"/></svg>
+                    <svg width="20" height="20" class="text-copper">
+                      <use href="#icon-zap" />
+                    </svg>
                   </div>
                   <div>
                     <div class="font-semibold text-sm text-cream flex items-center gap-2">
                       <span>UPI Instant</span>
-                      <span class="badge badge-copper text-xs" style="font-size:0.65rem; padding: 2px 7px;">Zero Fee</span>
+                      <span class="badge badge-copper text-xs" style="font-size:0.65rem; padding: 2px 7px;">Zero
+                        Fee</span>
                     </div>
-                    <div class="text-xs text-muted">Google Pay, PhonePe, Paytm, BHIM, CRED</div>
+                    <div class="text-xs text-muted">Google Pay, PhonePe, Paytm, QR Code</div>
                   </div>
                 </div>
                 <div class="custom-radio-circle"></div>
               </div>
 
-              <!-- UPI Details Subpanel -->
-              <div class="payment-subpanel upi-subpanel mt-3 pt-3">
-                <!-- UPI Mode Switcher (App/ID vs QR) -->
-                <div class="upi-mode-switch flex gap-1 mb-2.5 p-1 rounded-lg">
-                  <button type="button" class="upi-mode-tab active flex-1" id="upi-tab-app" data-upi-mode="app">
-                    <span>UPI Apps & ID</span>
-                  </button>
-                  <button type="button" class="upi-mode-tab flex-1" id="upi-tab-qr" data-upi-mode="qr">
-                    <svg width="13" height="13"><use href="#icon-qr-code"/></svg>
-                    <span>Scan Dynamic QR</span>
-                  </button>
-                </div>
-
-                <!-- UPI App / ID Content -->
-                <div id="upi-app-content">
-                  <div class="upi-apps-row flex gap-2 mb-2.5">
-                    <button type="button" class="upi-app-pill" data-app="gpay">
-                      <span class="upi-pill-dot dot-gpay"></span>
+              <!-- UPI Details Subpanel (CSS Grid Accordion) -->
+              <div class="payment-subpanel-grid">
+                <div class="payment-subpanel-inner pt-3">
+                  <!-- Segmented Control with 4 Equal-Width Buttons -->
+                  <div class="upi-segmented-control mb-3" role="tablist" aria-label="UPI App Selector">
+                    <button type="button" class="upi-segmented-btn active" data-upi-target="gpay" role="tab"
+                      aria-selected="true">
+                      <span class="upi-btn-icon"><svg width="14" height="14">
+                          <use href="#icon-zap" />
+                        </svg></span>
                       <span>GPay</span>
                     </button>
-                    <button type="button" class="upi-app-pill active" data-app="phonepe">
-                      <span class="upi-pill-dot dot-phonepe"></span>
+                    <button type="button" class="upi-segmented-btn" data-upi-target="phonepe" role="tab"
+                      aria-selected="false">
+                      <span class="upi-btn-icon"><svg width="14" height="14">
+                          <use href="#icon-wallet" />
+                        </svg></span>
                       <span>PhonePe</span>
                     </button>
-                    <button type="button" class="upi-app-pill" data-app="paytm">
-                      <span class="upi-pill-dot dot-paytm"></span>
+                    <button type="button" class="upi-segmented-btn" data-upi-target="paytm" role="tab"
+                      aria-selected="false">
+                      <span class="upi-btn-icon"><svg width="14" height="14">
+                          <use href="#icon-credit-card" />
+                        </svg></span>
                       <span>Paytm</span>
                     </button>
-                    <button type="button" class="upi-app-pill" data-app="bhim">
-                      <span class="upi-pill-dot dot-bhim"></span>
-                      <span>BHIM</span>
+                    <button type="button" class="upi-segmented-btn" data-upi-target="qr" role="tab"
+                      aria-selected="false">
+                      <span class="upi-btn-icon"><svg width="14" height="14">
+                          <use href="#icon-qr-code" />
+                        </svg></span>
+                      <span>QR Code</span>
                     </button>
                   </div>
 
-                  <!-- Bespoke UPI Input Group -->
-                  <div class="upi-input-group mb-2">
-                    <span class="upi-input-prefix">@</span>
-                    <input type="text" id="checkout-upi-id" placeholder="mobile@upi or id@bank" value="guest@ybl" autocomplete="off" spellcheck="false">
-                    <button type="button" class="upi-verify-action-btn" id="verify-upi-btn">
-                      <svg width="13" height="13"><use href="#icon-check-circle"/></svg>
-                      <span>Verify</span>
+                  <!-- UPI App / ID Content View -->
+                  <div id="upi-app-content">
+                    <div class="upi-input-group mb-1.5">
+                      <span class="upi-input-prefix">@</span>
+                      <input type="text" id="checkout-upi-id" placeholder="username@bank" autocomplete="off"
+                        spellcheck="false">
+                      <button type="button" class="upi-verify-action-btn" id="verify-upi-btn">
+                        <svg width="13" height="13">
+                          <use href="#icon-check-circle" />
+                        </svg>
+                        <span>Verify</span>
+                      </button>
+                    </div>
+                    <div id="upi-vpa-feedback" class="text-xs text-muted mb-2"
+                      style="font-size:0.7rem; min-height:16px;">Format: username@bank (e.g. mobile@upi)</div>
+
+                    <!-- Quick Handle Suggestions -->
+                    <div class="upi-handles-row flex flex-wrap gap-1.5 items-center">
+                      <span class="text-xs text-muted" style="font-size: 0.68rem; font-weight: 500;">Quick
+                        handle:</span>
+                      <button type="button" class="upi-handle-chip" data-handle="@okhdfcbank">@okhdfcbank</button>
+                      <button type="button" class="upi-handle-chip" data-handle="@okaxis">@okaxis</button>
+                      <button type="button" class="upi-handle-chip" data-handle="@ybl">@ybl</button>
+                      <button type="button" class="upi-handle-chip" data-handle="@paytm">@paytm</button>
+                      <button type="button" class="upi-handle-chip" data-handle="@upi">@upi</button>
+                    </div>
+                  </div>
+
+                  <!-- Dynamic QR View -->
+                  <div id="upi-qr-content" style="display: none;" class="p-2.5 text-center">
+                    <div class="upi-qr-display-box mx-auto mb-2 p-2">
+                      <img id="checkout-dynamic-qr-img" src="" alt="Scan Table UPI QR" width="160" height="160"
+                        style="display:block; margin:0 auto; border-radius: 8px;">
+                    </div>
+                    <div class="flex items-center justify-center gap-2 mb-2">
+                      <span class="pulse-dot" aria-hidden="true"></span>
+                      <span id="upi-qr-countdown" class="text-xs font-semibold text-copper">Valid for 05:00</span>
+                      <span class="text-xs text-muted">• Checking status</span>
+                    </div>
+                    <a id="open-upi-app-btn" href="#" class="btn btn-secondary btn-sm mb-2"
+                      style="font-size:0.78rem; width:100%; justify-content:center;">
+                      <svg width="14" height="14">
+                        <use href="#icon-zap" />
+                      </svg>
+                      <span>Open in UPI App</span>
+                    </a>
+                    <button type="button" class="btn btn-ghost btn-sm" id="copy-upi-vpa-btn"
+                      style="font-size:0.72rem; color:var(--cream-muted);">
+                      <span>Copy Merchant VPA: chaichowk@upi</span>
                     </button>
                   </div>
-
-                  <!-- Popular Handles Suggestions Bar -->
-                  <div class="upi-handles-row flex flex-wrap gap-1.5 items-center">
-                    <span class="text-xs text-muted" style="font-size: 0.68rem; font-weight: 500;">Quick handle:</span>
-                    <button type="button" class="upi-handle-chip" data-handle="@okhdfcbank">@okhdfcbank</button>
-                    <button type="button" class="upi-handle-chip" data-handle="@okaxis">@okaxis</button>
-                    <button type="button" class="upi-handle-chip" data-handle="@ybl">@ybl</button>
-                    <button type="button" class="upi-handle-chip" data-handle="@paytm">@paytm</button>
-                    <button type="button" class="upi-handle-chip" data-handle="@upi">@upi</button>
-                  </div>
-                </div>
-
-                <!-- Dynamic QR View (Toggled via QR tab) -->
-                <div id="upi-qr-content" style="display: none;" class="p-3 text-center">
-                  <div class="upi-qr-display-box mx-auto mb-2 p-2">
-                    <img id="checkout-dynamic-qr-img" src="" alt="Scan Table UPI QR" width="160" height="160" style="display:block; margin:0 auto; border-radius: 8px;">
-                  </div>
-                  <p class="text-xs text-cream font-medium mb-1">Scan & Pay with any UPI app</p>
-                  <p class="text-xs text-muted mb-2" style="font-size:0.7rem;">Chai Chowk Artisanal Dining • Verified Merchant VPA</p>
-                  <button type="button" class="btn btn-secondary btn-sm" id="copy-upi-vpa-btn" style="font-size:0.75rem;">
-                    <span>Copy UPI ID (chaichowk@upi)</span>
-                  </button>
                 </div>
               </div>
             </div>
 
             <!-- 2. Card Option -->
             <div class="payment-method-card" data-method="card" tabindex="0" role="radio" aria-checked="false">
-              <div class="flex items-center justify-between">
+              <div class="payment-method-header flex items-center justify-between">
                 <div class="flex items-center gap-3">
                   <div class="payment-method-icon-box card-icon-box">
-                    <svg width="20" height="20" class="text-copper"><use href="#icon-credit-card"/></svg>
+                    <svg width="20" height="20" class="text-copper">
+                      <use href="#icon-credit-card" />
+                    </svg>
                   </div>
                   <div>
                     <div class="font-semibold text-sm text-cream flex items-center gap-2">
                       <span>Credit / Debit Card</span>
-                      <span class="badge badge-sage text-xs" style="font-size:0.65rem; padding: 2px 7px;">Encrypted</span>
+                      <span class="badge badge-sage text-xs"
+                        style="font-size:0.65rem; padding: 2px 7px;">Encrypted</span>
                     </div>
                     <div class="text-xs text-muted">Visa, Mastercard, RuPay, Amex</div>
                   </div>
@@ -646,48 +1007,67 @@
                 <div class="custom-radio-circle"></div>
               </div>
 
-              <!-- Card Details Subpanel -->
-              <div class="payment-subpanel card-subpanel mt-3 pt-3" style="display:none;">
-                <!-- Virtual Card Preview -->
-                <div class="credit-card-preview mb-3 p-3.5 text-left">
-                  <div class="flex justify-between items-center mb-3">
-                    <div class="flex items-center gap-2">
-                      <div class="card-chip-graphic"></div>
-                      <svg width="18" height="18" class="text-cream" style="opacity: 0.6;"><use href="#icon-zap"/></svg>
+              <!-- Card Details Subpanel (CSS Grid Accordion) -->
+              <div class="payment-subpanel-grid">
+                <div class="payment-subpanel-inner pt-3">
+                  <!-- Virtual Card Preview -->
+                  <div class="credit-card-preview mb-3 p-3.5 text-left">
+                    <div class="flex justify-between items-center mb-3">
+                      <div class="flex items-center gap-2">
+                        <div class="card-chip-graphic"></div>
+                        <svg width="18" height="18" class="text-cream" style="opacity: 0.6;">
+                          <use href="#icon-zap" />
+                        </svg>
+                      </div>
+                      <span class="card-network-badge" id="preview-card-network">VISA / RUPAY</span>
                     </div>
-                    <span class="card-network-badge" id="preview-card-network">VISA / RUPAY</span>
+                    <div class="card-preview-number font-mono text-base tracking-widest text-cream mb-2.5"
+                      id="preview-card-number">&bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull;
+                      &bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull;</div>
+                    <div class="flex justify-between text-xs text-cream-muted uppercase font-mono">
+                      <div>
+                        <span class="block text-muted"
+                          style="font-size:0.55rem; letter-spacing: 0.08em;">CARDHOLDER</span>
+                        <span id="preview-card-holder" class="text-cream font-medium">GUEST DINER</span>
+                      </div>
+                      <div class="text-right">
+                        <span class="block text-muted" style="font-size:0.55rem; letter-spacing: 0.08em;">EXPIRES</span>
+                        <span id="preview-card-expiry" class="text-cream font-medium">MM/YY</span>
+                      </div>
+                    </div>
                   </div>
-                  <div class="card-preview-number font-mono text-base tracking-widest text-cream mb-2.5" id="preview-card-number">•••• •••• •••• ••••</div>
-                  <div class="flex justify-between text-xs text-cream-muted uppercase font-mono">
-                    <div>
-                      <span class="block text-muted" style="font-size:0.55rem; letter-spacing: 0.08em;">CARDHOLDER</span>
-                      <span id="preview-card-holder" class="text-cream font-medium">GUEST DINER</span>
-                    </div>
-                    <div class="text-right">
-                      <span class="block text-muted" style="font-size:0.55rem; letter-spacing: 0.08em;">EXPIRES</span>
-                      <span id="preview-card-expiry" class="text-cream font-medium">MM/YY</span>
-                    </div>
-                  </div>
-                </div>
 
-                <div class="card-inputs-wrapper flex flex-col gap-2">
-                  <div class="card-input-box">
-                    <svg width="16" height="16" class="card-input-icon"><use href="#icon-credit-card"/></svg>
-                    <input type="text" id="card-number-input" placeholder="Card Number (16 Digits)" maxlength="19" class="card-native-input font-mono" autocomplete="cc-number">
-                  </div>
-                  <div class="grid grid-2 gap-2">
+                  <div class="card-inputs-wrapper flex flex-col gap-2">
                     <div class="card-input-box">
-                      <svg width="14" height="14" class="card-input-icon"><use href="#icon-clock"/></svg>
-                      <input type="text" id="card-expiry-input" placeholder="MM/YY" maxlength="5" class="card-native-input text-center font-mono" autocomplete="cc-exp">
+                      <svg width="16" height="16" class="card-input-icon">
+                        <use href="#icon-credit-card" />
+                      </svg>
+                      <input type="text" id="card-number-input" placeholder="Card Number (16 Digits)" maxlength="19"
+                        class="card-native-input font-mono" autocomplete="cc-number">
+                    </div>
+                    <div class="grid grid-2 gap-2">
+                      <div class="card-input-box">
+                        <svg width="14" height="14" class="card-input-icon">
+                          <use href="#icon-clock" />
+                        </svg>
+                        <input type="text" id="card-expiry-input" placeholder="MM/YY" maxlength="5"
+                          class="card-native-input text-center font-mono" autocomplete="cc-exp">
+                      </div>
+                      <div class="card-input-box">
+                        <svg width="14" height="14" class="card-input-icon">
+                          <use href="#icon-lock" />
+                        </svg>
+                        <input type="password" id="card-cvv-input" placeholder="CVV" maxlength="4"
+                          class="card-native-input text-center font-mono" autocomplete="cc-csc">
+                      </div>
                     </div>
                     <div class="card-input-box">
-                      <svg width="14" height="14" class="card-input-icon"><use href="#icon-lock"/></svg>
-                      <input type="password" id="card-cvv-input" placeholder="CVV" maxlength="4" class="card-native-input text-center font-mono" autocomplete="cc-csc">
+                      <svg width="16" height="16" class="card-input-icon">
+                        <use href="#icon-coffee" />
+                      </svg>
+                      <input type="text" id="card-name-input" placeholder="Name on Card" class="card-native-input"
+                        autocomplete="cc-name">
                     </div>
-                  </div>
-                  <div class="card-input-box">
-                    <svg width="16" height="16" class="card-input-icon"><use href="#icon-coffee"/></svg>
-                    <input type="text" id="card-name-input" placeholder="Name on Card" class="card-native-input" autocomplete="cc-name">
                   </div>
                 </div>
               </div>
@@ -695,35 +1075,45 @@
 
             <!-- 3. Cash Option -->
             <div class="payment-method-card" data-method="cash" tabindex="0" role="radio" aria-checked="false">
-              <div class="flex items-center justify-between">
+              <div class="payment-method-header flex items-center justify-between">
                 <div class="flex items-center gap-3">
                   <div class="payment-method-icon-box cash-icon-box">
-                    <svg width="20" height="20" class="text-copper"><use href="#icon-banknote"/></svg>
+                    <svg width="20" height="20" class="text-copper">
+                      <use href="#icon-banknote" />
+                    </svg>
                   </div>
                   <div>
                     <div class="font-semibold text-sm text-cream flex items-center gap-2">
                       <span>Cash</span>
-                      <span class="badge text-xs" style="font-size:0.65rem; padding: 2px 7px; background: rgba(255,255,255,0.08);">In-Person</span>
+                      <span class="badge text-xs"
+                        style="font-size:0.65rem; padding: 2px 7px; background: rgba(255,255,255,0.08);">In-Person</span>
                     </div>
-                    <div class="text-xs text-muted" id="cash-desc-label">Pay with cash at counter or to table runner</div>
+                    <div class="text-xs text-muted" id="cash-desc-label">Pay with cash at counter or to table runner
+                    </div>
                   </div>
                 </div>
                 <div class="custom-radio-circle"></div>
               </div>
 
-              <!-- Cash Details Subpanel -->
-              <div class="payment-subpanel cash-subpanel mt-3 pt-3" style="display:none;">
-                <div class="cash-notice-box p-3 rounded-xl">
-                  <div class="flex items-center gap-2 text-cream font-medium mb-1.5">
-                    <div class="w-5 h-5 rounded-full flex items-center justify-center bg-copper text-white" style="font-size: 0.65rem; font-weight: bold;">1</div>
-                    <span class="text-xs font-semibold">Immediate Kitchen Queue</span>
-                  </div>
-                  <p class="text-xs text-muted m-0 mb-2" id="cash-instruction-text" style="line-height: 1.45;">
-                    Your order will be queued in the kitchen immediately. You can settle the cash payment at the counter or when served at your table.
-                  </p>
-                  <div class="flex items-center gap-1.5 text-sage text-xs font-medium" style="font-size:0.7rem;">
-                    <svg width="12" height="12"><use href="#icon-check-circle"/></svg>
-                    <span>No advance cash collection needed for Dine-In</span>
+              <!-- Cash Details Subpanel (CSS Grid Accordion) -->
+              <div class="payment-subpanel-grid">
+                <div class="payment-subpanel-inner pt-3">
+                  <div class="cash-notice-box p-3 rounded-xl">
+                    <div class="flex items-center gap-2 text-cream font-medium mb-1.5">
+                      <div class="w-5 h-5 rounded-full flex items-center justify-center bg-copper text-white"
+                        style="font-size: 0.65rem; font-weight: bold;">1</div>
+                      <span class="text-xs font-semibold">Immediate Kitchen Queue</span>
+                    </div>
+                    <p class="text-xs text-muted m-0 mb-2" id="cash-instruction-text" style="line-height: 1.45;">
+                      Your order will be queued in the kitchen immediately. You can settle the cash payment at the
+                      counter or when served at your table.
+                    </p>
+                    <div class="flex items-center gap-1.5 text-sage text-xs font-medium" style="font-size:0.7rem;">
+                      <svg width="12" height="12">
+                        <use href="#icon-check-circle" />
+                      </svg>
+                      <span>No advance cash collection needed for Dine-In</span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -734,40 +1124,66 @@
         <!-- Processing State Overlay -->
         <div id="checkout-processing-overlay" style="display:none;" class="p-6 text-center">
           <div class="processing-glow-ring mx-auto mb-3">
-            <svg width="36" height="36" class="text-copper animate-spin"><use href="#icon-rotate-ccw"/></svg>
+            <svg width="36" height="36" class="text-copper animate-spin">
+              <use href="#icon-rotate-ccw" />
+            </svg>
           </div>
           <h3 class="font-display text-lg text-cream mb-1" id="processing-title">Authorizing Payment...</h3>
-          <p class="text-xs text-muted" id="processing-subtitle">Connecting to secure gateway. Please do not close this window.</p>
+          <p class="text-xs text-muted" id="processing-subtitle">Connecting to secure gateway. Please do not close this
+            window.</p>
         </div>
 
-        <!-- Action Submit Buttons -->
-        <div id="checkout-actions-row" class="flex gap-2.5 pt-2">
+        <!-- Order Success State Overlay (Drawn Checkmark & Fraunces Ticket) -->
+        <div id="checkout-success-view" style="display:none;" class="p-6 text-center">
+          <svg class="drawn-check-svg" viewBox="0 0 52 52" width="60" height="60" aria-hidden="true">
+            <circle class="drawn-check-circle" cx="26" cy="26" r="24" fill="none" stroke="#7C9A82" stroke-width="2.5" />
+            <path class="drawn-check-mark" fill="none" stroke="#F4EBDD" stroke-width="3" stroke-linecap="round"
+              stroke-linejoin="round" d="M14 27l8 8 16-16" />
+          </svg>
+          <span class="badge badge-sage text-xs mb-2">Order Confirmed</span>
+          <h3 class="font-display text-2xl text-cream mb-1" id="success-ticket-number">Order #000</h3>
+          <p class="text-sm text-copper font-medium mb-3" id="success-status-text">Received by kitchen brew stations</p>
+          <div class="p-3 mb-4 rounded-xl" style="background:var(--bg-surface); border:1px solid var(--line);">
+            <div class="text-xs text-muted mb-1">Estimated Preparation Time</div>
+            <div class="font-display text-lg text-cream" id="success-prep-countdown">~12-15 mins</div>
+          </div>
+          <button type="button" id="success-view-tracker-btn" class="btn btn-primary w-full justify-center">
+            <svg width="16" height="16">
+              <use href="#icon-zap" />
+            </svg>
+            <span>Track Live Order</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sticky Footer Spacing and Actions -->
+      <div id="checkout-sticky-footer" class="checkout-sticky-footer">
+        <div id="checkout-actions-row" class="flex gap-2.5">
           <button type="button" id="confirm-back-btn" class="btn btn-secondary flex-1 checkout-back-action">
-            <svg width="14" height="14" aria-hidden="true"><use href="#icon-chevron-left"/></svg>
+            <svg width="14" height="14" aria-hidden="true">
+              <use href="#icon-chevron-left" />
+            </svg>
             <span>Back</span>
           </button>
-          <button type="button" id="confirm-send-btn" class="btn btn-primary flex-2 flex items-center justify-center gap-2 checkout-primary-action">
-            <svg width="18" height="18"><use href="#icon-shield-check"/></svg>
-            <span id="confirm-send-btn-text">Pay & Place Order</span>
+          <button type="button" id="confirm-send-btn"
+            class="btn btn-primary flex-2 flex items-center justify-center gap-2 checkout-primary-action">
+            <span id="confirm-send-btn-spinner" class="inline-spinner" style="display:none;"><svg width="16" height="16"
+                class="animate-spin text-cream">
+                <use href="#icon-rotate-ccw" />
+              </svg></span>
+            <svg width="18" height="18" id="confirm-send-btn-icon">
+              <use href="#icon-shield-check" />
+            </svg>
+            <span id="confirm-send-btn-text">Pay Rs. 0.00 via UPI</span>
           </button>
         </div>
 
-        <!-- Trust Security Badges -->
-        <div class="checkout-trust-footer flex items-center justify-center gap-3 mt-3 text-muted">
-          <div class="flex items-center gap-1">
-            <svg width="11" height="11" class="text-sage"><use href="#icon-shield-check"/></svg>
-            <span>256-Bit SSL</span>
-          </div>
-          <span class="trust-footer-sep">•</span>
-          <div class="flex items-center gap-1">
-            <svg width="11" height="11" class="text-copper"><use href="#icon-lock"/></svg>
-            <span>RBI / NPCI Compliant</span>
-          </div>
-          <span class="trust-footer-sep">•</span>
-          <div class="flex items-center gap-1">
-            <svg width="11" height="11" class="text-sage"><use href="#icon-zap"/></svg>
-            <span>Instant Dispatch</span>
-          </div>
+        <!-- Honest Trust Signals Footer -->
+        <div class="checkout-trust-footer flex items-center justify-center gap-1.5 mt-2.5 text-muted">
+          <svg width="12" height="12" class="text-copper">
+            <use href="#icon-lock" />
+          </svg>
+          <span>Payments secured by Razorpay &bull; Mock payment mode</span>
         </div>
       </div>
     </div>
@@ -782,7 +1198,9 @@
           <p id="tracker-order-id" class="text-xs text-muted">Order #</p>
         </div>
         <button id="tracker-close-btn" class="btn btn-ghost btn-icon" aria-label="Close tracker">
-          <svg width="20" height="20" aria-hidden="true"><use href="#icon-x"/></svg>
+          <svg width="20" height="20" aria-hidden="true">
+            <use href="#icon-x" />
+          </svg>
         </button>
       </div>
 
@@ -790,22 +1208,30 @@
         <!-- Status Stepper -->
         <div class="status-stepper" aria-label="Order preparation progress">
           <div class="step-node" id="step-pending">
-            <div class="step-circle"><svg width="14" height="14"><use href="#icon-clock"/></svg></div>
+            <div class="step-circle"><svg width="14" height="14">
+                <use href="#icon-clock" />
+              </svg></div>
             <span class="step-label">Received</span>
           </div>
           <div class="step-connector" id="connector-1"></div>
           <div class="step-node" id="step-preparing">
-            <div class="step-circle"><svg width="14" height="14"><use href="#icon-chef-hat"/></svg></div>
+            <div class="step-circle"><svg width="14" height="14">
+                <use href="#icon-chef-hat" />
+              </svg></div>
             <span class="step-label">Preparing</span>
           </div>
           <div class="step-connector" id="connector-2"></div>
           <div class="step-node" id="step-ready">
-            <div class="step-circle"><svg width="14" height="14"><use href="#icon-bell"/></svg></div>
+            <div class="step-circle"><svg width="14" height="14">
+                <use href="#icon-bell" />
+              </svg></div>
             <span class="step-label">Ready</span>
           </div>
           <div class="step-connector" id="connector-3"></div>
           <div class="step-node" id="step-served">
-            <div class="step-circle"><svg width="14" height="14"><use href="#icon-check"/></svg></div>
+            <div class="step-circle"><svg width="14" height="14">
+                <use href="#icon-check" />
+              </svg></div>
             <span class="step-label">Served</span>
           </div>
         </div>
@@ -828,7 +1254,9 @@
         <!-- Actions -->
         <div class="mt-6 flex flex-col gap-2">
           <button id="tracker-bill-btn" class="btn btn-secondary btn-full">
-            <svg width="16" height="16" aria-hidden="true"><use href="#icon-receipt"/></svg>
+            <svg width="16" height="16" aria-hidden="true">
+              <use href="#icon-receipt" />
+            </svg>
             <span>View Full Bill & Split</span>
           </button>
         </div>
@@ -849,15 +1277,20 @@
           <p class="text-xs text-muted">Review previous orders, track live status & re-order dishes</p>
         </div>
         <button id="history-close-btn" class="btn btn-ghost btn-icon" aria-label="Close order history">
-          <svg width="20" height="20" aria-hidden="true"><use href="#icon-x"/></svg>
+          <svg width="20" height="20" aria-hidden="true">
+            <use href="#icon-x" />
+          </svg>
         </button>
       </div>
 
       <!-- Filter Tabs inside History -->
       <div class="history-tabs-row" role="tablist">
-        <button type="button" class="history-tab-btn active" data-history-filter="all" role="tab" aria-selected="true">All Orders</button>
-        <button type="button" class="history-tab-btn" data-history-filter="active" role="tab" aria-selected="false">Active Orders</button>
-        <button type="button" class="history-tab-btn" data-history-filter="completed" role="tab" aria-selected="false">Completed / Served</button>
+        <button type="button" class="history-tab-btn active" data-history-filter="all" role="tab"
+          aria-selected="true">All Orders</button>
+        <button type="button" class="history-tab-btn" data-history-filter="active" role="tab"
+          aria-selected="false">Active Orders</button>
+        <button type="button" class="history-tab-btn" data-history-filter="completed" role="tab"
+          aria-selected="false">Completed / Served</button>
       </div>
 
       <div class="modal-body history-body" id="history-orders-container">
@@ -872,24 +1305,32 @@
       <div class="modal-header">
         <h2 id="service-modal-title" class="font-display text-xl">Table Service</h2>
         <button id="service-close-btn" class="btn btn-ghost btn-icon" aria-label="Close service dialog">
-          <svg width="20" height="20" aria-hidden="true"><use href="#icon-x"/></svg>
+          <svg width="20" height="20" aria-hidden="true">
+            <use href="#icon-x" />
+          </svg>
         </button>
       </div>
       <div class="modal-body">
         <p class="text-sm text-muted mb-4">Need something? Tap an option below to notify our cafe staff immediately.</p>
         <div class="service-options-grid">
           <button class="service-option-card btn-service" data-type="waiter">
-            <svg width="28" height="28" class="text-copper mb-2" aria-hidden="true"><use href="#icon-bell"/></svg>
+            <svg width="28" height="28" class="text-copper mb-2" aria-hidden="true">
+              <use href="#icon-bell" />
+            </svg>
             <span class="font-medium text-base">Call Waiter</span>
             <span class="text-xs text-muted">Staff assistance at table</span>
           </button>
           <button class="service-option-card btn-service" data-type="water">
-            <svg width="28" height="28" class="text-sage mb-2" aria-hidden="true"><use href="#icon-droplet"/></svg>
+            <svg width="28" height="28" class="text-sage mb-2" aria-hidden="true">
+              <use href="#icon-droplet" />
+            </svg>
             <span class="font-medium text-base">Drinking Water</span>
             <span class="text-xs text-muted">Fresh glasses / bottle</span>
           </button>
           <button class="service-option-card btn-service" data-type="bill">
-            <svg width="28" height="28" class="text-amber mb-2" aria-hidden="true"><use href="#icon-receipt"/></svg>
+            <svg width="28" height="28" class="text-amber mb-2" aria-hidden="true">
+              <use href="#icon-receipt" />
+            </svg>
             <span class="font-medium text-base">Request Bill</span>
             <span class="text-xs text-muted">Printed tab & payment</span>
           </button>
@@ -911,7 +1352,9 @@
           <p id="bill-table-label" class="text-xs text-muted">Table Tab</p>
         </div>
         <button id="bill-close-btn" class="btn btn-ghost btn-icon" aria-label="Close bill">
-          <svg width="20" height="20" aria-hidden="true"><use href="#icon-x"/></svg>
+          <svg width="20" height="20" aria-hidden="true">
+            <use href="#icon-x" />
+          </svg>
         </button>
       </div>
 
@@ -924,11 +1367,16 @@
           </div>
           <div class="flex items-center gap-3">
             <button id="split-minus-btn" class="btn btn-secondary btn-icon btn-sm" aria-label="Fewer people">
-              <svg width="12" height="12"><use href="#icon-minus"/></svg>
+              <svg width="12" height="12">
+                <use href="#icon-minus" />
+              </svg>
             </button>
-            <input id="split-slider" type="range" min="1" max="10" value="1" class="split-range flex-1" aria-label="Number of people to split bill">
+            <input id="split-slider" type="range" min="1" max="10" value="1" class="split-range flex-1"
+              aria-label="Number of people to split bill">
             <button id="split-plus-btn" class="btn btn-secondary btn-icon btn-sm" aria-label="More people">
-              <svg width="12" height="12"><use href="#icon-plus"/></svg>
+              <svg width="12" height="12">
+                <use href="#icon-plus" />
+              </svg>
             </button>
           </div>
           <div class="text-center mt-3">
@@ -953,47 +1401,76 @@
 
         <!-- Bill Payment Method Selection -->
         <div class="mt-6">
-          <label class="text-xs font-semibold text-copper uppercase tracking-wider block mb-2">Choose Settlement Method</label>
+          <label class="text-xs font-semibold text-copper uppercase tracking-wider block mb-2">Choose Settlement
+            Method</label>
           <div class="grid grid-cols-3 gap-2 mb-4" id="bill-method-selector" role="radiogroup">
             <button type="button" class="payment-method-chip active" data-bill-method="upi">
-              <svg width="18" height="18" class="text-copper mb-1"><use href="#icon-zap"/></svg>
+              <svg width="18" height="18" class="text-copper mb-1">
+                <use href="#icon-zap" />
+              </svg>
               <span>UPI Pay</span>
             </button>
             <button type="button" class="payment-method-chip" data-bill-method="card">
-              <svg width="18" height="18" class="text-copper mb-1"><use href="#icon-credit-card"/></svg>
+              <svg width="18" height="18" class="text-copper mb-1">
+                <use href="#icon-credit-card" />
+              </svg>
               <span>Card</span>
             </button>
             <button type="button" class="payment-method-chip" data-bill-method="cash">
-              <svg width="18" height="18" class="text-copper mb-1"><use href="#icon-banknote"/></svg>
+              <svg width="18" height="18" class="text-copper mb-1">
+                <use href="#icon-banknote" />
+              </svg>
               <span>Cash Tab</span>
             </button>
           </div>
 
           <!-- Bill Payment Subpanels -->
-          <div id="bill-subpanel-upi" class="card p-3 mb-4 text-center" style="background: var(--bg-surface); border: 1px solid var(--line);">
+          <div id="bill-subpanel-upi" class="card p-3 mb-4 text-center"
+            style="background: var(--bg-surface); border: 1px solid var(--line);">
             <div class="text-xs text-muted mb-2">Scan & Pay via any UPI App</div>
             <div class="qr-canvas-wrap inline-block p-2 bg-white rounded-lg shadow-sm mb-2" id="bill-upi-qr-box">
-              <svg width="110" height="110" viewBox="0 0 24 24" fill="none" stroke="#120E0C" stroke-width="1.5"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg>
+              <svg width="110" height="110" viewBox="0 0 24 24" fill="none" stroke="#120E0C" stroke-width="1.5">
+                <rect width="5" height="5" x="3" y="3" rx="1" />
+                <rect width="5" height="5" x="16" y="3" rx="1" />
+                <rect width="5" height="5" x="3" y="16" rx="1" />
+                <path d="M21 16h-3a2 2 0 0 0-2 2v3" />
+                <path d="M21 21v.01" />
+                <path d="M12 7v3a2 2 0 0 1-2 2H7" />
+                <path d="M3 12h.01" />
+                <path d="M12 3h.01" />
+                <path d="M12 16v.01" />
+                <path d="M16 12h1" />
+                <path d="M21 12v.01" />
+                <path d="M12 21v-1" />
+              </svg>
             </div>
             <div class="text-xs font-mono text-copper font-bold" id="bill-upi-id-display">chaichowk@upi</div>
             <div class="flex justify-center gap-2 mt-2">
-              <a id="bill-upi-deep-link" href="#" class="btn btn-secondary btn-sm" target="_blank" rel="noopener">Open GPay / PhonePe</a>
+              <a id="bill-upi-deep-link" href="#" class="btn btn-secondary btn-sm" target="_blank" rel="noopener">Open
+                GPay / PhonePe</a>
             </div>
           </div>
 
-          <div id="bill-subpanel-card" class="card p-3 mb-4 text-left" style="display:none; background: var(--bg-surface); border: 1px solid var(--line);">
+          <div id="bill-subpanel-card" class="card p-3 mb-4 text-left"
+            style="display:none; background: var(--bg-surface); border: 1px solid var(--line);">
             <div class="text-xs text-muted mb-2">Quick Card Settlement</div>
-            <input type="text" id="bill-card-num" placeholder="Card Number (16 digits)" maxlength="19" class="form-input text-xs font-mono mb-2">
+            <input type="text" id="bill-card-num" placeholder="Card Number (16 digits)" maxlength="19"
+              class="form-input text-xs font-mono mb-2">
             <div class="flex gap-2">
-              <input type="text" id="bill-card-exp" placeholder="MM/YY" maxlength="5" class="form-input text-xs font-mono text-center" style="width: 80px;">
-              <input type="password" id="bill-card-cvv" placeholder="CVV" maxlength="3" class="form-input text-xs font-mono text-center" style="width: 70px;">
+              <input type="text" id="bill-card-exp" placeholder="MM/YY" maxlength="5"
+                class="form-input text-xs font-mono text-center" style="width: 80px;">
+              <input type="password" id="bill-card-cvv" placeholder="CVV" maxlength="3"
+                class="form-input text-xs font-mono text-center" style="width: 70px;">
               <input type="text" id="bill-card-name" placeholder="Name" class="form-input text-xs flex-1">
             </div>
           </div>
 
-          <div id="bill-subpanel-cash" class="card p-3 mb-4 text-left" style="display:none; background: var(--bg-surface); border: 1px solid var(--line);">
+          <div id="bill-subpanel-cash" class="card p-3 mb-4 text-left"
+            style="display:none; background: var(--bg-surface); border: 1px solid var(--line);">
             <div class="flex items-center gap-2 text-cream font-medium text-xs mb-1">
-              <svg width="14" height="14" class="text-copper"><use href="#icon-bell"/></svg>
+              <svg width="14" height="14" class="text-copper">
+                <use href="#icon-bell" />
+              </svg>
               <span>Cash Settlement at Table</span>
             </div>
             <p class="text-xs text-muted m-0">
@@ -1004,11 +1481,15 @@
           <!-- Settle Button -->
           <div class="payment-actions flex flex-col gap-2">
             <button id="bill-settle-btn" class="btn btn-primary btn-full flex items-center justify-center gap-2">
-              <svg width="18" height="18"><use href="#icon-check-circle"/></svg>
+              <svg width="18" height="18">
+                <use href="#icon-check-circle" />
+              </svg>
               <span id="bill-settle-btn-text">Settle Bill</span>
             </button>
             <button id="bill-call-staff-btn" class="btn btn-secondary btn-sm btn-full">
-              <svg width="16" height="16"><use href="#icon-bell"/></svg>
+              <svg width="16" height="16">
+                <use href="#icon-bell" />
+              </svg>
               <span>Call Staff / Request Printed Receipt</span>
             </button>
           </div>
@@ -1023,7 +1504,9 @@
       <div class="modal-header">
         <h2 id="rating-dish-title" class="font-display text-xl">Rate Dish</h2>
         <button id="rating-close-btn" class="btn btn-ghost btn-icon" aria-label="Close rating">
-          <svg width="20" height="20" aria-hidden="true"><use href="#icon-x"/></svg>
+          <svg width="20" height="20" aria-hidden="true">
+            <use href="#icon-x" />
+          </svg>
         </button>
       </div>
       <div class="modal-body text-center">
@@ -1032,16 +1515,27 @@
 
         <!-- Star rating selector -->
         <div class="star-rating-row mb-4" role="radiogroup" aria-label="Rate 1 to 5 stars">
-          <button class="star-btn" data-value="1" aria-label="1 star"><svg width="28" height="28"><use href="#icon-star"/></svg></button>
-          <button class="star-btn" data-value="2" aria-label="2 stars"><svg width="28" height="28"><use href="#icon-star"/></svg></button>
-          <button class="star-btn" data-value="3" aria-label="3 stars"><svg width="28" height="28"><use href="#icon-star"/></svg></button>
-          <button class="star-btn" data-value="4" aria-label="4 stars"><svg width="28" height="28"><use href="#icon-star"/></svg></button>
-          <button class="star-btn" data-value="5" aria-label="5 stars"><svg width="28" height="28"><use href="#icon-star"/></svg></button>
+          <button class="star-btn" data-value="1" aria-label="1 star"><svg width="28" height="28">
+              <use href="#icon-star" />
+            </svg></button>
+          <button class="star-btn" data-value="2" aria-label="2 stars"><svg width="28" height="28">
+              <use href="#icon-star" />
+            </svg></button>
+          <button class="star-btn" data-value="3" aria-label="3 stars"><svg width="28" height="28">
+              <use href="#icon-star" />
+            </svg></button>
+          <button class="star-btn" data-value="4" aria-label="4 stars"><svg width="28" height="28">
+              <use href="#icon-star" />
+            </svg></button>
+          <button class="star-btn" data-value="5" aria-label="5 stars"><svg width="28" height="28">
+              <use href="#icon-star" />
+            </svg></button>
         </div>
 
         <div class="field-group text-left">
           <label for="rating-comment" class="field-label">Feedback notes</label>
-          <input id="rating-comment" type="text" class="field-input" placeholder="What did you love or how can we improve?">
+          <input id="rating-comment" type="text" class="field-input"
+            placeholder="What did you love or how can we improve?">
         </div>
       </div>
       <div class="modal-footer">
@@ -1056,11 +1550,15 @@
       <div class="modal-handle-bar" aria-hidden="true"></div>
       <div class="modal-header">
         <div class="flex items-center gap-2">
-          <svg width="22" height="22" class="text-copper" aria-hidden="true"><use href="#icon-gamepad"/></svg>
+          <svg width="22" height="22" class="text-copper" aria-hidden="true">
+            <use href="#icon-gamepad" />
+          </svg>
           <h2 id="arena-title" class="font-display text-xl">Table Arena</h2>
         </div>
         <button id="arena-close-btn" class="btn-close-modal" aria-label="Close Arena" title="Close Arena">
-          <svg width="18" height="18" aria-hidden="true"><use href="#icon-x"/></svg>
+          <svg width="18" height="18" aria-hidden="true">
+            <use href="#icon-x" />
+          </svg>
         </button>
       </div>
       <div class="modal-body">
@@ -1082,72 +1580,93 @@
               <h3 class="font-display text-base text-cream">Play as Demo Guest (vs Cafe Bots)</h3>
               <span class="badge badge-amber text-xs">Instant Play</span>
             </div>
-            <p class="text-xs text-muted mb-3">No waiting for other tables. Play solo matches against cafe bots and unlock table discounts!</p>
+            <p class="text-xs text-muted mb-3">No waiting for other tables. Play solo matches against cafe bots and
+              unlock table discounts!</p>
             <div class="demo-arena-grid">
               <button class="demo-game-card" data-demo-game="chess" type="button">
                 <div class="flex items-center">
                   <div class="demo-game-icon-box">
-                    <svg width="22" height="22" class="text-copper"><use href="#icon-crown"/></svg>
+                    <svg width="22" height="22" class="text-copper">
+                      <use href="#icon-crown" />
+                    </svg>
                   </div>
                   <div>
                     <span class="demo-game-title">Royal Chess</span>
                     <span class="demo-game-desc">vs Barista Grandmaster</span>
                   </div>
                 </div>
-                <svg width="16" height="16" class="text-copper"><use href="#icon-play"/></svg>
+                <svg width="16" height="16" class="text-copper">
+                  <use href="#icon-play" />
+                </svg>
               </button>
 
               <button class="demo-game-card" data-demo-game="trivia" type="button">
                 <div class="flex items-center">
                   <div class="demo-game-icon-box">
-                    <svg width="22" height="22" class="text-copper"><use href="#icon-coffee"/></svg>
+                    <svg width="22" height="22" class="text-copper">
+                      <use href="#icon-coffee" />
+                    </svg>
                   </div>
                   <div>
                     <span class="demo-game-title">Chai & Food Quiz</span>
                     <span class="demo-game-desc">5 rapid-fire questions</span>
                   </div>
                 </div>
-                <svg width="16" height="16" class="text-copper"><use href="#icon-play"/></svg>
+                <svg width="16" height="16" class="text-copper">
+                  <use href="#icon-play" />
+                </svg>
               </button>
 
               <button class="demo-game-card" data-demo-game="ttt" type="button">
                 <div class="flex items-center">
                   <div class="demo-game-icon-box">
-                    <svg width="22" height="22" class="text-copper"><use href="#icon-gamepad"/></svg>
+                    <svg width="22" height="22" class="text-copper">
+                      <use href="#icon-gamepad" />
+                    </svg>
                   </div>
                   <div>
                     <span class="demo-game-title">Tic-Tac-Toe</span>
                     <span class="demo-game-desc">Classic 3x3 match</span>
                   </div>
                 </div>
-                <svg width="16" height="16" class="text-copper"><use href="#icon-play"/></svg>
+                <svg width="16" height="16" class="text-copper">
+                  <use href="#icon-play" />
+                </svg>
               </button>
 
               <button class="demo-game-card" data-demo-game="rps" type="button">
                 <div class="flex items-center">
                   <div class="demo-game-icon-box">
-                    <svg width="22" height="22" class="text-copper"><use href="#icon-package"/></svg>
+                    <svg width="22" height="22" class="text-copper">
+                      <use href="#icon-package" />
+                    </svg>
                   </div>
                   <div>
                     <span class="demo-game-title">Rock Paper Scissors</span>
                     <span class="demo-game-desc">Best of 3 rounds</span>
                   </div>
                 </div>
-                <svg width="16" height="16" class="text-copper"><use href="#icon-play"/></svg>
+                <svg width="16" height="16" class="text-copper">
+                  <use href="#icon-play" />
+                </svg>
               </button>
             </div>
           </div>
 
           <div class="flex items-center justify-between mb-2.5">
             <div class="flex items-center gap-2">
-              <svg width="17" height="17" class="text-copper" aria-hidden="true"><use href="#icon-coffee"/></svg>
+              <svg width="17" height="17" class="text-copper" aria-hidden="true">
+                <use href="#icon-coffee" />
+              </svg>
               <h3 class="font-display text-base">Active Tables in Cafe</h3>
             </div>
             <span class="text-xs text-muted font-medium">Live 1v1 Matches</span>
           </div>
           <div id="arena-active-tables" class="active-tables-list">
             <div class="empty-state">
-              <svg width="32" height="32"><use href="#icon-coffee"/></svg>
+              <svg width="32" height="32">
+                <use href="#icon-coffee" />
+              </svg>
               <p class="text-sm">No other tables currently available. Invite your friends to order!</p>
             </div>
           </div>
@@ -1176,71 +1695,69 @@
   <!-- ── DRAWER: AI CULINARY ASSISTANT ───────────────────── -->
   <div id="ai-chat-sheet" class="modal-overlay" hidden>
     <div class="modal-sheet ai-sheet" role="dialog" aria-modal="true" aria-labelledby="ai-chat-title">
-      <div class="modal-handle-bar hide-desktop" aria-hidden="true"></div>
-      
-      <div class="modal-header pb-2 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="ai-header-icon-box">
-            <svg width="20" height="20" class="text-copper" aria-hidden="true"><use href="#icon-sparkles"/></svg>
-          </div>
-          <div>
-            <h2 id="ai-chat-title" class="font-display text-lg text-cream m-0">Chai Chowk Assistant</h2>
-            <span class="text-xs text-muted block" style="font-size:0.68rem;">Artisanal Culinary Recommendations</span>
-          </div>
+      <div class="modal-header">
+        <div class="flex items-center gap-2">
+          <svg width="20" height="20" class="text-copper" aria-hidden="true">
+            <use href="#icon-sparkles" />
+          </svg>
+          <h2 id="ai-chat-title" class="font-display text-xl">Chai Chowk Assistant</h2>
         </div>
-        <div class="flex items-center gap-1.5">
-          <button id="ai-clear-chat-btn" class="btn btn-ghost btn-sm" aria-label="Clear chat history" title="Clear chat">
-            <svg width="14" height="14" aria-hidden="true"><use href="#icon-rotate-ccw"/></svg>
-            <span class="hide-mobile" style="font-size:0.72rem;">Clear</span>
+        <div class="flex items-center gap-1">
+          <button id="ai-chat-clear-btn" class="btn btn-ghost btn-xs text-xs text-muted" type="button" title="Clear conversation">
+            Clear
           </button>
-          <button id="ai-chat-close-btn" class="btn-close-modal" aria-label="Close AI assistant" type="button">
-            <svg width="18" height="18" aria-hidden="true"><use href="#icon-x"/></svg>
+          <button id="ai-chat-close-btn" class="btn btn-ghost btn-icon" aria-label="Close AI assistant">
+            <svg width="20" height="20" aria-hidden="true">
+              <use href="#icon-x" />
+            </svg>
           </button>
         </div>
       </div>
 
       <div class="ai-chat-body">
-        <!-- Quick Prompts Horizontal Rail -->
-        <div class="quick-prompts-rail mb-2" aria-label="Quick recommendations">
+        <!-- Quick Prompts Chips -->
+        <div class="quick-prompts-rail mb-3" aria-label="Quick AI suggestions">
           <button class="chip ai-prompt-chip" data-query="Something spicy and cheesy under Rs. 250">
-            <svg width="13" height="13"><use href="#icon-flame"/></svg>
-            <span>Spicy & Cheesy under Rs. 250</span>
+            <svg width="12" height="12">
+              <use href="#icon-flame" />
+            </svg>
+            Spicy & Cheesy under Rs. 250
           </button>
-          <button class="chip ai-prompt-chip" data-query="A refreshing cold drink that is not too sweet">
-            <svg width="13" height="13"><use href="#icon-glass-water"/></svg>
-            <span>Cold brew not too sweet</span>
+          <button class="chip ai-prompt-chip" data-query="A refreshing cold coffee that is not too sweet">
+            <svg width="12" height="12">
+              <use href="#icon-glass-water" />
+            </svg>
+            Cold brew not too sweet
           </button>
           <button class="chip ai-prompt-chip" data-query="Best chai and street snack pairing">
-            <svg width="13" height="13"><use href="#icon-cup-saucer"/></svg>
-            <span>Chai + Snack combo</span>
+            <svg width="12" height="12">
+              <use href="#icon-cup-saucer" />
+            </svg>
+            Chai + Snack combo
           </button>
           <button class="chip ai-prompt-chip" data-query="Healthy vegan breakfast option">
-            <svg width="13" height="13"><use href="#icon-coffee"/></svg>
-            <span>Vegan healthy option</span>
-          </button>
-          <button class="chip ai-prompt-chip" data-query="300">
-            <svg width="13" height="13"><use href="#icon-zap"/></svg>
-            <span>Budget Rs. 300</span>
+            Vegan healthy option
           </button>
         </div>
-
-        <!-- Live ARIA announcer for screen readers -->
-        <div id="ai-aria-announcer" class="sr-only" aria-live="polite"></div>
 
         <!-- Messages log -->
         <div id="ai-messages-log" class="ai-messages-container">
           <div class="ai-msg bot-msg">
             <div class="ai-bubble">
-              Hi, I am your Chai Chowk assistant. Tell me what you feel like, your budget or any dietary need, and I will suggest dishes from today's menu.
+              Namaste! What are you craving today? Tell me your taste, budget, or dietary needs and I will curate the
+              perfect cafe recommendation.
             </div>
           </div>
         </div>
       </div>
 
       <div class="ai-chat-input-bar">
-        <input id="ai-query-input" type="text" class="field-input ai-input flex-1" placeholder="e.g. Something hot with ginger under 150..." aria-label="Ask culinary question" autocomplete="off">
-        <button id="ai-send-btn" class="btn btn-primary btn-icon" aria-label="Send query" type="button">
-          <svg width="18" height="18" aria-hidden="true"><use href="#icon-send"/></svg>
+        <input id="ai-query-input" type="text" class="field-input ai-input flex-1"
+          placeholder="e.g. Something hot with ginger under 150..." aria-label="Ask culinary question">
+        <button id="ai-send-btn" class="btn btn-primary btn-icon" aria-label="Send query">
+          <svg width="18" height="18" aria-hidden="true">
+            <use href="#icon-send" />
+          </svg>
         </button>
       </div>
     </div>
@@ -1248,14 +1765,19 @@
 
   <!-- ── MODAL: TABLE QR SCANNER ───────────────────────────── -->
   <div id="qr-scanner-modal" class="modal-overlay" hidden>
-    <div class="modal-sheet" style="max-width: 440px;" role="dialog" aria-modal="true" aria-labelledby="qr-scanner-title">
+    <div class="modal-sheet" style="max-width: 440px;" role="dialog" aria-modal="true"
+      aria-labelledby="qr-scanner-title">
       <div class="modal-header">
         <div class="flex items-center gap-2">
-          <svg width="20" height="20" class="text-copper" aria-hidden="true"><use href="#icon-camera"/></svg>
+          <svg width="20" height="20" class="text-copper" aria-hidden="true">
+            <use href="#icon-camera" />
+          </svg>
           <h2 id="qr-scanner-title" class="font-display text-lg">Scan Table QR Stand</h2>
         </div>
         <button id="qr-scanner-close-btn" class="btn-close-modal" aria-label="Close scanner" type="button">
-          <svg width="18" height="18" aria-hidden="true"><use href="#icon-x"/></svg>
+          <svg width="18" height="18" aria-hidden="true">
+            <use href="#icon-x" />
+          </svg>
         </button>
       </div>
       <div class="modal-body text-center">
@@ -1265,7 +1787,7 @@
 
         <!-- Viewfinder video box -->
         <div class="scanner-viewfinder-box mb-3" id="scanner-viewfinder-box">
-          <video id="scanner-video" playsinline muted autoplay></video>
+          <video id="scanner-video" playsinline webkit-playsinline muted autoplay></video>
           <canvas id="scanner-canvas" style="display:none;"></canvas>
           <div class="scanner-frame-overlay">
             <div class="scanner-laser"></div>
@@ -1275,7 +1797,9 @@
             <div class="scanner-corner bottom-right"></div>
           </div>
           <div id="scanner-loading-indicator" class="scanner-loading-overlay">
-            <svg width="28" height="28" class="text-copper"><use href="#icon-rotate-ccw"/></svg>
+            <svg width="28" height="28" class="text-copper">
+              <use href="#icon-rotate-ccw" />
+            </svg>
             <span class="text-xs text-cream mt-2 font-medium" id="scanner-loading-text">Starting Camera...</span>
           </div>
         </div>
@@ -1286,15 +1810,23 @@
 
         <!-- Camera action buttons -->
         <div class="flex flex-col gap-2">
-          <label id="scanner-camera-label" class="btn btn-primary btn-sm btn-full flex items-center justify-center gap-2" style="cursor: pointer;">
-            <svg width="16" height="16"><use href="#icon-camera"/></svg>
-            <span>Take Photo with Camera</span>
-            <input type="file" id="scanner-camera-input" accept="image/*" capture="environment" style="display:none;">
+          <label id="scanner-camera-label" for="scanner-camera-input"
+            class="btn btn-primary btn-sm btn-full flex items-center justify-center gap-2" style="cursor: pointer; min-height: 44px;">
+            <svg width="16" height="16">
+              <use href="#icon-camera" />
+            </svg>
+            <span>Open Phone Camera</span>
+            <input type="file" id="scanner-camera-input" accept="image/*" capture="environment"
+              style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none;">
           </label>
-          <label class="btn btn-secondary btn-sm btn-full flex items-center justify-center gap-2" style="cursor: pointer;">
-            <svg width="16" height="16"><use href="#icon-image"/></svg>
+          <label for="scanner-file-input" class="btn btn-secondary btn-sm btn-full flex items-center justify-center gap-2"
+            style="cursor: pointer; min-height: 44px;">
+            <svg width="16" height="16">
+              <use href="#icon-image" />
+            </svg>
             <span>Upload QR Image / Photo</span>
-            <input type="file" id="scanner-file-input" accept="image/*" style="display:none;">
+            <input type="file" id="scanner-file-input" accept="image/*"
+              style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none;">
           </label>
         </div>
       </div>
@@ -1303,7 +1835,8 @@
 
   <!-- ── MODAL: GLOBAL INCOMING CHALLENGE (Always Visible Across All Views) ──── -->
   <div id="global-challenge-modal" class="modal-overlay global-challenge-overlay" style="z-index: 10000;" hidden>
-    <div class="modal-sheet global-challenge-sheet" role="alertdialog" aria-modal="true" aria-labelledby="challenge-popup-title">
+    <div class="modal-sheet global-challenge-sheet" role="alertdialog" aria-modal="true"
+      aria-labelledby="challenge-popup-title">
       <div class="modal-handle-bar" aria-hidden="true"></div>
       <div class="modal-header flex items-center justify-between">
         <div class="flex items-center gap-2">
@@ -1314,14 +1847,20 @@
       </div>
       <div class="modal-body text-center py-4">
         <div class="challenge-game-avatar mb-3" id="challenge-popup-icon-wrap">
-          <svg width="44" height="44" class="text-copper"><use href="#icon-gamepad"/></svg>
+          <svg width="44" height="44" class="text-copper">
+            <use href="#icon-gamepad" />
+          </svg>
         </div>
         <h3 id="challenge-popup-text" class="font-display text-xl text-cream mb-1">Table 1 challenged you!</h3>
-        <p id="challenge-popup-game-desc" class="text-sm text-muted mb-4">Wants to play Tic-Tac-Toe for 10% OFF cafe champion rewards!</p>
+        <p id="challenge-popup-game-desc" class="text-sm text-muted mb-4">Wants to play Tic-Tac-Toe for 10% OFF cafe
+          champion rewards!</p>
         <div class="flex gap-3 justify-center">
           <button type="button" class="btn btn-secondary flex-1" id="global-challenge-decline-btn">Decline</button>
-          <button type="button" class="btn btn-primary flex-1 flex items-center justify-center gap-2" id="global-challenge-accept-btn">
-            <svg width="16" height="16"><use href="#icon-zap"/></svg>
+          <button type="button" class="btn btn-primary flex-1 flex items-center justify-center gap-2"
+            id="global-challenge-accept-btn">
+            <svg width="16" height="16">
+              <use href="#icon-zap" />
+            </svg>
             <span>Accept Challenge</span>
           </button>
         </div>
@@ -1331,35 +1870,48 @@
 
   <!-- ── MODAL: TABLE SITTING & SECURE QR SWITCHER ───────────── -->
   <div id="table-switcher-modal" class="modal-overlay" style="z-index: 9998;" hidden>
-    <div class="modal-sheet" style="max-width: 440px;" role="dialog" aria-modal="true" aria-labelledby="table-switcher-title">
+    <div class="modal-sheet" style="max-width: 440px;" role="dialog" aria-modal="true"
+      aria-labelledby="table-switcher-title">
       <div class="modal-handle-bar" aria-hidden="true"></div>
       <div class="modal-header flex items-center justify-between">
         <div class="flex items-center gap-2">
-          <svg width="20" height="20" class="text-copper"><use href="#icon-coffee"/></svg>
+          <svg width="20" height="20" class="text-copper">
+            <use href="#icon-coffee" />
+          </svg>
           <h2 id="table-switcher-title" class="font-display text-lg">Table Security & Sitting</h2>
         </div>
         <button id="table-switcher-close-btn" class="btn-close-modal" aria-label="Close" title="Close">
-          <svg width="18" height="18"><use href="#icon-x"/></svg>
+          <svg width="18" height="18">
+            <use href="#icon-x" />
+          </svg>
         </button>
       </div>
       <div class="modal-body py-4 text-center">
-        <div class="mb-3" style="width: 56px; height: 56px; margin: 0 auto; border-radius: 50%; background: rgba(200, 119, 62, 0.15); display: flex; align-items: center; justify-content: center;">
-          <svg width="28" height="28" class="text-copper"><use href="#icon-qr-code"/></svg>
+        <div class="mb-3"
+          style="width: 56px; height: 56px; margin: 0 auto; border-radius: 50%; background: rgba(200, 119, 62, 0.15); display: flex; align-items: center; justify-content: center;">
+          <svg width="28" height="28" class="text-copper">
+            <use href="#icon-qr-code" />
+          </svg>
         </div>
         <h3 id="table-switcher-current-heading" class="font-display text-xl text-cream mb-1">Table 1 Sitting</h3>
         <p id="table-switcher-role-desc" class="text-xs text-muted mb-4">
           Sitting Host • Active Session
         </p>
 
-        <div class="card p-3 mb-4 text-left" style="background: var(--bg-surface); border: 1px solid var(--line); border-radius: var(--radius-lg);">
+        <div class="card p-3 mb-4 text-left"
+          style="background: var(--bg-surface); border: 1px solid var(--line); border-radius: var(--radius-lg);">
           <div class="text-xs font-semibold text-copper uppercase tracking-wider mb-1">Table Security Notice</div>
           <p class="text-xs text-muted">
-            For guest safety and bill isolation, tables cannot be switched from the website menu. To switch tables, scan the QR code stand at your new table.
+            For guest safety and bill isolation, tables cannot be switched from the website menu. To switch tables, scan
+            the QR code stand at your new table.
           </p>
         </div>
 
-        <button type="button" class="btn btn-primary btn-full flex items-center justify-center gap-2 mb-2" id="table-switcher-scan-qr-btn">
-          <svg width="18" height="18"><use href="#icon-camera"/></svg>
+        <button type="button" class="btn btn-primary btn-full flex items-center justify-center gap-2 mb-2"
+          id="table-switcher-scan-qr-btn">
+          <svg width="18" height="18">
+            <use href="#icon-camera" />
+          </svg>
           <span class="font-semibold">Scan New Table QR Stand</span>
         </button>
       </div>
@@ -1368,38 +1920,50 @@
 
   <!-- ── MODAL: TABLE OCCUPIED / JOIN SITTING ─────────────────── -->
   <div id="table-occupied-modal" class="modal-overlay" style="z-index: 9999;" hidden>
-    <div class="modal-sheet" style="max-width: 460px;" role="dialog" aria-modal="true" aria-labelledby="occupied-modal-title">
+    <div class="modal-sheet" style="max-width: 460px;" role="dialog" aria-modal="true"
+      aria-labelledby="occupied-modal-title">
       <div class="modal-handle-bar" aria-hidden="true"></div>
       <div class="modal-header flex items-center justify-between">
         <div class="flex items-center gap-2">
-          <svg width="22" height="22" class="text-copper"><use href="#icon-alert-circle"/></svg>
+          <svg width="22" height="22" class="text-copper">
+            <use href="#icon-alert-circle" />
+          </svg>
           <h2 id="occupied-modal-title" class="font-display text-lg text-cream">Table Already in Use</h2>
         </div>
       </div>
       <div class="modal-body py-4 text-center">
-        <div class="challenge-game-avatar mb-3" style="width: 56px; height: 56px; margin: 0 auto; border-radius: 50%; background: rgba(200, 119, 62, 0.15); display: flex; align-items: center; justify-content: center;">
-          <svg width="28" height="28" class="text-copper"><use href="#icon-users"/></svg>
+        <div class="challenge-game-avatar mb-3"
+          style="width: 56px; height: 56px; margin: 0 auto; border-radius: 50%; background: rgba(200, 119, 62, 0.15); display: flex; align-items: center; justify-content: center;">
+          <svg width="28" height="28" class="text-copper">
+            <use href="#icon-users" />
+          </svg>
         </div>
         <h3 id="occupied-table-heading" class="font-display text-xl text-cream mb-1">Table is Occupied</h3>
         <p class="text-xs text-muted mb-4" id="occupied-table-desc">
-          Other guests have an active sitting at this table. If you are joining them, enter their 4-digit sitting PIN or ask the host to approve your device.
+          Other guests have an active sitting at this table. If you are joining them, enter their 4-digit sitting PIN or
+          ask the host to approve your device.
         </p>
 
         <!-- Option 1: PIN -->
         <div class="card p-3 mb-3 text-left" style="background: var(--bg-surface); border: 1px solid var(--line);">
           <label class="text-xs font-semibold text-copper block mb-1">Option 1: Enter 4-Digit Sitting Code</label>
           <div class="flex gap-2">
-            <input type="text" id="join-pin-input" maxlength="6" placeholder="e.g. 4821" class="field-input font-mono text-center font-bold text-base" style="letter-spacing: 0.2em;">
+            <input type="text" id="join-pin-input" maxlength="6" placeholder="e.g. 4821"
+              class="field-input font-mono text-center font-bold text-base" style="letter-spacing: 0.2em;">
             <button type="button" class="btn btn-primary btn-sm" id="join-pin-submit-btn">Join</button>
           </div>
-          <p class="text-xs text-muted mt-1">Ask the host at your table for the 4-digit code displayed in their header.</p>
+          <p class="text-xs text-muted mt-1">Ask the host at your table for the 4-digit code displayed in their header.
+          </p>
         </div>
 
         <!-- Option 2: Host approval -->
         <div class="card p-3 mb-4 text-left" style="background: var(--bg-surface); border: 1px solid var(--line);">
           <label class="text-xs font-semibold text-copper block mb-1">Option 2: Ask Table Host to Approve</label>
-          <button type="button" class="btn btn-secondary btn-sm btn-full flex items-center justify-center gap-2" id="join-request-submit-btn">
-            <svg width="16" height="16"><use href="#icon-zap"/></svg>
+          <button type="button" class="btn btn-secondary btn-sm btn-full flex items-center justify-center gap-2"
+            id="join-request-submit-btn">
+            <svg width="16" height="16">
+              <use href="#icon-zap" />
+            </svg>
             <span id="join-request-btn-text">Send Join Request to Table Host</span>
           </button>
           <div id="join-request-status" class="text-xs text-copper mt-2 text-center" hidden>
@@ -1429,4 +1993,5 @@
   <script type="module" src="/static/js/ai-chat.js"></script>
   <script type="module" src="/static/js/arena.js"></script>
 </body>
+
 </html>

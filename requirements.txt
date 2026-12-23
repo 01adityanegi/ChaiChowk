@@ -1,0 +1,11 @@
+Flask==3.0.3
+Flask-CORS==4.0.1
+PyMySQL==1.1.1
+python-dotenv==1.0.1
+qrcode[pil]==7.4.2
+Pillow==10.4.0
+werkzeug==3.0.3
+anthropic==0.34.2
+gunicorn==22.0.0
+cryptography==42.0.8
+

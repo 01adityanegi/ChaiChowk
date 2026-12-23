@@ -1,0 +1,19 @@
+# Environment & secrets
+.env
+.env.local
+
+# Python virtual environment & cache
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Local database data & runtime files
+mysql_data/
+*.pid
+*.sock
+
+# OS files
+.DS_Store
+Thumbs.db

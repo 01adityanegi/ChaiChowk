@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ChaiChowk – Management Portal</title>
+  <title>Chai Chowk – Management Portal</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,14 +19,18 @@
     <!-- Sidebar Navigation -->
     <aside class="admin-sidebar">
       <div class="admin-brand">
-        <h1 class="font-display text-2xl text-copper">ChaiChowk</h1>
+        <h1 class="font-display text-2xl text-copper">Chai Chowk</h1>
         <p class="text-xs text-muted">Admin & Operations</p>
       </div>
 
       <nav class="admin-nav-list" role="tablist">
         <button class="admin-nav-item active" data-tab="dashboard">
-          <svg width="18" height="18"><use href="#icon-package"/></svg>
+          <svg width="18" height="18"><use href="#icon-trending-up"/></svg>
           <span>Dashboard</span>
+        </button>
+        <button class="admin-nav-item" data-tab="orders">
+          <svg width="18" height="18"><use href="#icon-receipt"/></svg>
+          <span>Orders & Delivery</span>
         </button>
         <button class="admin-nav-item" data-tab="menu">
           <svg width="18" height="18"><use href="#icon-utensils"/></svg>
@@ -37,7 +41,7 @@
           <span>Tables & QR</span>
         </button>
         <button class="admin-nav-item" data-tab="coupons">
-          <svg width="18" height="18"><use href="#icon-receipt"/></svg>
+          <svg width="18" height="18"><use href="#icon-sparkles"/></svg>
           <span>Coupons</span>
         </button>
       </nav>
@@ -55,27 +59,31 @@
       <header class="admin-header">
         <div>
           <h2 id="section-title" class="font-display text-3xl">Daily Dashboard</h2>
-          <p id="admin-welcome-text" class="text-xs text-muted">Logged in as admin</p>
+          <p id="admin-welcome-text" class="text-xs">Signed in as admin</p>
         </div>
-        <div class="flex gap-2">
-          <a href="/api/admin/export/sales" class="btn btn-secondary btn-sm" download>
-            <svg width="16" height="16"><use href="#icon-package"/></svg>
-            <span>Export CSV</span>
+        <div class="flex items-center gap-2">
+          <a href="/kitchen" target="_blank" class="btn btn-secondary btn-sm flex items-center gap-2">
+            <svg width="15" height="15"><use href="#icon-flame"/></svg>
+            <span>Kitchen Display</span>
           </a>
+          <button type="button" id="admin-refresh-btn" class="btn btn-secondary btn-sm flex items-center gap-2" title="Refresh data">
+            <svg width="15" height="15"><use href="#icon-rotate-ccw"/></svg>
+            <span>Refresh</span>
+          </button>
         </div>
       </header>
 
       <!-- TAB: DASHBOARD -->
       <section id="tab-dashboard" class="admin-tab-content">
         <!-- Dashboard Period Filter Bar -->
-        <div class="flex justify-between items-center mb-6 flex-wrap gap-3">
-          <div class="flex items-center gap-2 flex-wrap" id="stats-period-filters">
+        <div class="flex justify-between items-center mb-5 flex-wrap gap-3">
+          <div class="flex items-center gap-1 flex-wrap" id="stats-period-filters">
             <button type="button" class="btn btn-secondary btn-sm stats-period-btn active" data-period="today">Today</button>
             <button type="button" class="btn btn-secondary btn-sm stats-period-btn" data-period="yesterday">Yesterday</button>
-            <button type="button" class="btn btn-secondary btn-sm stats-period-btn" data-period="7d">Last 7 Days</button>
-            <button type="button" class="btn btn-secondary btn-sm stats-period-btn" data-period="30d">Last 30 Days</button>
+            <button type="button" class="btn btn-secondary btn-sm stats-period-btn" data-period="7d">This Week</button>
+            <button type="button" class="btn btn-secondary btn-sm stats-period-btn" data-period="30d">This Month</button>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <input type="date" id="stats-custom-from" class="field-input py-1 px-2 text-xs" style="width: auto;">
             <span class="text-xs text-muted">to</span>
             <input type="date" id="stats-custom-to" class="field-input py-1 px-2 text-xs" style="width: auto;">
@@ -87,90 +95,326 @@
           </div>
         </div>
 
-        <!-- KPI Cards Grid -->
-        <div class="kpi-grid mb-6">
-          <div class="kpi-card card">
-            <span class="kpi-label">Net Sales Revenue</span>
-            <span id="kpi-revenue" class="kpi-value">Rs. 0.00</span>
-            <span class="text-xs text-muted mt-1">Excl. tax & discounts</span>
+        <!-- TOP 4 KPI CARDS WITH SPARKLINES (Reference Layout) -->
+        <div class="kpi-spark-grid mb-5">
+          <div class="kpi-spark-card">
+            <div class="kpi-spark-left">
+              <div class="kpi-spark-head">
+                <div class="kpi-badge-icon kpi-badge-orange">
+                  <svg width="16" height="16"><use href="#icon-wallet"/></svg>
+                </div>
+                <span class="kpi-spark-title">Total Revenue</span>
+              </div>
+              <div id="kpi-revenue" class="kpi-spark-value">₹0</div>
+              <div id="kpi-revenue-delta" class="kpi-spark-delta delta-up">↑ 0% vs prev</div>
+            </div>
+            <div class="kpi-spark-chart" id="spark-revenue"></div>
           </div>
-          <div class="kpi-card card">
-            <span class="kpi-label">Gross Profit</span>
-            <span id="kpi-gross-profit" class="kpi-value text-sage">Rs. 0.00</span>
-            <span id="kpi-profit-margin" class="text-xs text-sage mt-1 font-semibold">0.0% Margin</span>
+
+          <div class="kpi-spark-card">
+            <div class="kpi-spark-left">
+              <div class="kpi-spark-head">
+                <div class="kpi-badge-icon kpi-badge-coral">
+                  <svg width="16" height="16"><use href="#icon-receipt"/></svg>
+                </div>
+                <span class="kpi-spark-title">Total Orders</span>
+              </div>
+              <div id="kpi-orders-count" class="kpi-spark-value">0</div>
+              <div id="kpi-orders-delta" class="kpi-spark-delta delta-up">↑ 0% vs prev</div>
+            </div>
+            <div class="kpi-spark-chart" id="spark-orders"></div>
           </div>
-          <div class="kpi-card card">
-            <span class="kpi-label">Food Cost (COGS)</span>
-            <span id="kpi-cogs" class="kpi-value text-copper">Rs. 0.00</span>
-            <span class="text-xs text-muted mt-1">Ingredient costs</span>
+
+          <div class="kpi-spark-card">
+            <div class="kpi-spark-left">
+              <div class="kpi-spark-head">
+                <div class="kpi-badge-icon kpi-badge-green">
+                  <svg width="16" height="16"><use href="#icon-heart"/></svg>
+                </div>
+                <span class="kpi-spark-title">New Customers</span>
+              </div>
+              <div id="kpi-customers-count" class="kpi-spark-value">0</div>
+              <div id="kpi-customers-delta" class="kpi-spark-delta delta-up">Active sessions</div>
+            </div>
+            <div class="kpi-spark-chart" id="spark-customers"></div>
           </div>
-          <div class="kpi-card card">
-            <span class="kpi-label">Orders Settled</span>
-            <span id="kpi-orders-count" class="kpi-value">0</span>
-            <span id="kpi-aov-sub" class="text-xs text-muted mt-1">Avg Rs. 0.00 / order</span>
-          </div>
-          <div class="kpi-card card">
-            <span class="kpi-label">Tax Collected (GST)</span>
-            <span id="kpi-tax" class="kpi-value">Rs. 0.00</span>
-            <span class="text-xs text-muted mt-1">5% Cafe GST</span>
-          </div>
-          <div class="kpi-card card">
-            <span class="kpi-label">Discounts & Coupons</span>
-            <span id="kpi-discount" class="kpi-value text-amber">Rs. 0.00</span>
-            <span class="text-xs text-muted mt-1">Promotional savings</span>
-          </div>
-          <div class="kpi-card card">
-            <span class="kpi-label">Avg Prep Time</span>
-            <span id="kpi-prep-time" class="kpi-value">0 mins</span>
-            <span class="text-xs text-muted mt-1">Kitchen to ready</span>
-          </div>
-          <div class="kpi-card card">
-            <span class="kpi-label">Operational Timezone</span>
-            <span class="kpi-value" style="font-size: var(--text-lg);">IST (UTC+5:30)</span>
-            <span class="text-xs text-muted mt-1">Asia/Kolkata Calendar</span>
+
+          <div class="kpi-spark-card">
+            <div class="kpi-spark-left">
+              <div class="kpi-spark-head">
+                <div class="kpi-badge-icon kpi-badge-amber">
+                  <svg width="16" height="16"><use href="#icon-shopping-bag"/></svg>
+                </div>
+                <span class="kpi-spark-title">Average Order Value</span>
+              </div>
+              <div id="kpi-aov-value" class="kpi-spark-value">₹0</div>
+              <div id="kpi-aov-delta" class="kpi-spark-delta delta-up">↑ 0% vs prev</div>
+            </div>
+            <div class="kpi-spark-chart" id="spark-aov"></div>
           </div>
         </div>
 
-        <!-- Empty State Container (when 0 orders) -->
-        <div id="stats-empty-state" class="card p-8 text-center mb-6" hidden>
-          <div style="width: 48px; height: 48px; margin: 0 auto; border-radius: 50%; background: rgba(200, 119, 62, 0.15); display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-3);">
-            <svg width="24" height="24" class="text-copper"><use href="#icon-receipt"/></svg>
+        <!-- MIDDLE ROW: Revenue & Orders Trend (60%) + Orders by Category Donut (40%) -->
+        <div class="dash-mid-grid mb-5">
+          <!-- Left: Revenue & Orders Dual-Line Trend -->
+          <div class="dash-card">
+            <div class="flex justify-between items-center mb-3 flex-wrap gap-2">
+              <div>
+                <h3 class="dash-card-title">Revenue & Orders Trend</h3>
+                <span class="text-xs text-muted" id="chart-timeline-sub">Hourly Breakdown (08:00 - 23:00 IST)</span>
+              </div>
+              <div class="flex items-center gap-4">
+                <div class="flex items-center gap-4 text-xs text-muted">
+                  <span class="flex items-center gap-1.5"><span class="trend-dot" style="background:#EA580C;"></span><span>Revenue (₹)</span></span>
+                  <span class="flex items-center gap-1.5"><span class="trend-dot" style="background:#16A34A;"></span><span>Orders</span></span>
+                </div>
+                <button type="button" id="toggle-chart-table-btn" class="btn btn-secondary btn-xs text-xs flex items-center gap-1.5" aria-expanded="false">
+                  <svg width="13" height="13"><use href="#icon-receipt"/></svg>
+                  <span>Table</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="timeline-svg-container" class="timeline-svg-wrap" style="height: 215px; position: relative;"></div>
+
+            <div id="chart-accessible-table" class="chart-accessible-table mt-4" hidden>
+              <div class="admin-table-wrap" tabindex="0" role="region" aria-label="Hourly revenue and orders table">
+                <table class="admin-data-table text-xs">
+                  <thead>
+                    <tr>
+                      <th>Time Slot</th>
+                      <th>Orders</th>
+                      <th>Net Revenue</th>
+                      <th>COGS</th>
+                      <th>Gross Profit</th>
+                    </tr>
+                  </thead>
+                  <tbody id="chart-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div id="chart-tooltip" class="chart-tooltip" hidden></div>
+
+            <!-- 4-Metric Bottom Summary Strip -->
+            <div class="trend-summary-strip mt-4">
+              <div class="trend-strip-item">
+                <div class="trend-strip-icon kpi-badge-orange"><svg width="14" height="14"><use href="#icon-wallet"/></svg></div>
+                <div>
+                  <span class="trend-strip-label">Period Revenue</span>
+                  <strong id="strip-period-rev" class="trend-strip-val">₹0</strong>
+                </div>
+              </div>
+              <div class="trend-strip-item">
+                <div class="trend-strip-icon kpi-badge-coral"><svg width="14" height="14"><use href="#icon-receipt"/></svg></div>
+                <div>
+                  <span class="trend-strip-label">Period Orders</span>
+                  <strong id="strip-period-orders" class="trend-strip-val">0</strong>
+                </div>
+              </div>
+              <div class="trend-strip-item">
+                <div class="trend-strip-icon kpi-badge-amber"><svg width="14" height="14"><use href="#icon-trending-up"/></svg></div>
+                <div>
+                  <span class="trend-strip-label">Peak Revenue</span>
+                  <strong id="strip-peak-rev" class="trend-strip-val">₹0</strong>
+                </div>
+              </div>
+              <div class="trend-strip-item">
+                <div class="trend-strip-icon kpi-badge-green"><svg width="14" height="14"><use href="#icon-sparkles"/></svg></div>
+                <div>
+                  <span class="trend-strip-label">Peak Orders</span>
+                  <strong id="strip-peak-orders" class="trend-strip-val">0</strong>
+                </div>
+              </div>
+            </div>
           </div>
-          <h3 class="font-display text-lg text-cream mb-1">No Sales Recorded in This Period</h3>
-          <p class="text-xs text-muted mb-3">There are no paid orders settled during the selected date range.</p>
+
+          <!-- Right: Orders by Category Donut -->
+          <div class="dash-card flex flex-col justify-between">
+            <div>
+              <div class="flex justify-between items-center mb-4">
+                <div>
+                  <h3 class="dash-card-title">Orders by Category</h3>
+                  <span class="text-xs text-muted">Category distribution</span>
+                </div>
+              </div>
+
+              <div class="cat-donut-layout">
+                <div class="cat-donut-wrap">
+                  <svg id="category-donut-svg" viewBox="0 0 160 160" width="160" height="160" aria-label="Orders by category donut chart"></svg>
+                  <div class="donut-center-content">
+                    <span id="cat-donut-total" class="font-display font-bold" style="font-size: 24px; color: #1F1813;">0</span>
+                    <span class="text-muted uppercase" style="font-size: 9px; font-weight: 700; letter-spacing: 0.06em;">Total Orders</span>
+                  </div>
+                </div>
+                <div id="category-donut-legend" class="cat-legend-list"></div>
+              </div>
+            </div>
+
+            <div id="top-category-banner" class="warm-highlight-banner mt-4">
+              <div class="kpi-badge-icon kpi-badge-orange" style="width: 30px; height: 30px;">
+                <svg width="15" height="15"><use href="#icon-sparkles"/></svg>
+              </div>
+              <div class="text-xs">
+                <strong class="block" style="color: #9A3412;">Top Category</strong>
+                <span id="top-category-text" class="text-muted">Analyzing category orders...</span>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <!-- Charts Row -->
-        <div class="grid grid-2 gap-6 mb-6">
-          <!-- Revenue & Profit Trend Chart -->
-          <div class="chart-container card p-4">
+        <!-- BOTTOM ROW: Top Selling Dishes + Order Status Semi-Circle Gauge + Business Insights -->
+        <div class="dash-bot-grid mb-5">
+          <!-- Top Selling Dishes -->
+          <div class="dash-card">
             <div class="flex justify-between items-center mb-3">
-              <h3 class="font-display text-base text-cream">Revenue & Profit Breakdown</h3>
-              <span class="text-xs text-muted" id="chart-timeline-sub">Hourly</span>
+              <h3 class="dash-card-title">Top Selling Dishes</h3>
+              <button type="button" class="btn btn-ghost btn-xs text-xs" onclick="window.adminApp?.switchTab('menu')">View All</button>
             </div>
-            <div id="timeline-chart-wrap" style="height: 220px; position: relative;">
-              <canvas id="sales-canvas" class="sales-canvas" style="width: 100%; height: 100%;"></canvas>
-            </div>
-          </div>
-
-          <!-- Payment Methods Donut / Split -->
-          <div class="card p-4">
-            <h3 class="font-display text-base text-cream mb-3">Payment Methods Split</h3>
-            <div id="payment-methods-list" class="flex flex-col gap-2"></div>
-          </div>
-        </div>
-
-        <!-- Best Sellers & Table Turnover Grid -->
-        <div class="grid grid-2 gap-6 mb-6">
-          <div class="card p-4">
-            <h3 class="font-display text-base text-cream mb-3">Top 10 Menu Items by Volume & Profit</h3>
             <div id="bestsellers-list" class="flex flex-col gap-2"></div>
           </div>
 
-          <div class="card p-4">
-            <h3 class="font-display text-base text-cream mb-3">Table Sittings & Revenue Turnover</h3>
-            <div id="turnover-list" class="flex flex-col gap-2"></div>
+          <!-- Order Status Semi-Circle Gauge -->
+          <div class="dash-card flex flex-col justify-between">
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <h3 class="dash-card-title">Order Status</h3>
+                <span class="text-xs text-muted">Live pipeline</span>
+              </div>
+              <div class="gauge-wrap">
+                <svg id="order-status-gauge-svg" viewBox="0 0 220 120" width="220" height="120" aria-label="Order status gauge"></svg>
+              </div>
+            </div>
+            <div id="order-status-pills" class="status-pills-grid mt-2"></div>
           </div>
+
+          <!-- Business Insights -->
+          <div class="dash-card flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-2 mb-3">
+                <div class="kpi-badge-icon kpi-badge-amber" style="width: 26px; height: 26px;">
+                  <svg width="14" height="14"><use href="#icon-sparkles"/></svg>
+                </div>
+                <h3 class="dash-card-title">Business Insights</h3>
+              </div>
+              <div class="insights-mini-grid">
+                <div class="insight-box">
+                  <span class="insight-label">Gross Profit</span>
+                  <strong id="insight-profit" class="insight-val text-sage">₹0</strong>
+                  <span id="insight-margin" class="insight-sub">0% Margin</span>
+                </div>
+                <div class="insight-box">
+                  <span class="insight-label">Top Item</span>
+                  <strong id="insight-top-item" class="insight-val">--</strong>
+                  <span class="insight-sub">Most ordered</span>
+                </div>
+                <div class="insight-box">
+                  <span class="insight-label">COGS & Tax</span>
+                  <strong id="insight-cogs" class="insight-val">₹0</strong>
+                  <span id="insight-tax" class="insight-sub">GST: ₹0</span>
+                </div>
+                <div class="insight-box">
+                  <span class="insight-label">Peak Hour</span>
+                  <strong id="insight-peak-hour" class="insight-val">--</strong>
+                  <span id="insight-prep" class="insight-sub">Avg Prep: 0m</span>
+                </div>
+              </div>
+            </div>
+            <div class="warm-highlight-banner mt-3 justify-center text-center">
+              <span id="insight-motivation" class="text-xs font-medium" style="color: #9A3412;">Keep going! Chai Chowk is running smoothly today.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- OPERATIONS ROW: Payment Split + Inventory Alerts + Table & Home Delivery Turnover -->
+        <div class="dash-ops-grid mb-5">
+          <!-- Payment Methods Split -->
+          <div class="dash-card">
+            <div class="mb-3">
+              <h3 class="dash-card-title">Payment Methods Split</h3>
+              <span class="text-xs text-muted">Settlements by channel</span>
+            </div>
+            <div class="payment-donut-layout flex items-center justify-between gap-4 flex-wrap">
+              <div id="payment-donut-svg-wrap" class="payment-donut-wrap">
+                <svg id="payment-donut-svg" viewBox="0 0 160 160" width="140" height="140" aria-label="Payment breakdown donut chart"></svg>
+                <div class="donut-center-content">
+                  <span id="donut-center-total" class="font-display font-bold text-copper" style="font-size: 15px;">₹0</span>
+                  <span class="text-muted uppercase" style="font-size: 8px; font-weight: 700;">Settled</span>
+                </div>
+              </div>
+              <div id="payment-methods-legend" class="payment-methods-legend flex-1 flex flex-col gap-2"></div>
+            </div>
+          </div>
+
+          <!-- Table & Home Delivery Turnover -->
+          <div class="dash-card">
+            <div class="flex justify-between items-center mb-3">
+              <div>
+                <h3 class="dash-card-title">Tables & Home Delivery</h3>
+                <span class="text-xs text-muted">Sittings & revenue turnover</span>
+              </div>
+              <a href="/staff/floor" target="_blank" class="btn btn-secondary btn-xs text-xs">Floor Map</a>
+            </div>
+            <div id="turnover-list" class="flex flex-col gap-2" style="max-height: 240px; overflow-y: auto;"></div>
+          </div>
+        </div>
+
+        <!-- Inventory Alerts Card -->
+        <div id="inventory-alerts-card" class="dash-card mb-6">
+          <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
+            <div class="flex items-center gap-3">
+              <div class="kpi-badge-icon kpi-badge-amber">
+                <svg width="18" height="18"><use href="#icon-alert-triangle"/></svg>
+              </div>
+              <div>
+                <h3 class="dash-card-title">Inventory & Low-Stock Alerts</h3>
+                <p class="text-xs text-muted">Items with remaining stock below safety threshold (10 units)</p>
+              </div>
+            </div>
+            <span id="low-stock-count-badge" class="badge badge-amber font-medium">Checking inventory...</span>
+          </div>
+          <div id="inventory-alerts-list" class="grid grid-3 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- TAB: ORDERS & HOME DELIVERY -->
+      <section id="tab-orders" class="admin-tab-content" hidden>
+        <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
+          <div>
+            <h3 class="font-display text-xl">Live Orders & Home Delivery</h3>
+            <p class="text-xs text-muted">Monitor dine-in tables and Home Delivery orders in real time</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <select id="admin-orders-type-filter" class="form-select text-xs" style="width: auto; min-height: 36px;">
+              <option value="all">All Order Types</option>
+              <option value="delivery">Home Delivery Only</option>
+              <option value="dine_in">Dine-In Tables Only</option>
+            </select>
+            <select id="admin-orders-status-filter" class="form-select text-xs" style="width: auto; min-height: 36px;">
+              <option value="all">All Statuses</option>
+              <option value="placed">Placed</option>
+              <option value="preparing">Preparing</option>
+              <option value="ready">Ready</option>
+              <option value="served">Served / Completed</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
+        </div>
+        <div class="admin-table-wrap" tabindex="0" role="region" aria-label="Live orders and home delivery table">
+          <table class="admin-data-table">
+            <thead>
+              <tr>
+                <th>Order #</th>
+                <th>Source</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Payment</th>
+                <th>Status</th>
+                <th>Update Status</th>
+              </tr>
+            </thead>
+            <tbody id="admin-orders-table-body"></tbody>
+          </table>
         </div>
       </section>
 
@@ -186,7 +430,7 @@
             <span>+ Add New Dish / Drink</span>
           </button>
         </div>
-        <div class="admin-table-wrap">
+        <div class="admin-table-wrap" tabindex="0" role="region" aria-label="Menu catalogue table">
           <table class="admin-data-table">
             <thead>
               <tr>
@@ -234,7 +478,7 @@
             <span>+ Create New Coupon</span>
           </button>
         </div>
-        <div class="admin-table-wrap">
+        <div class="admin-table-wrap" tabindex="0" role="region" aria-label="Menu catalogue table">
           <table class="admin-data-table">
             <thead>
               <tr>

@@ -1,0 +1,380 @@
+/* ============================================================
+   ChaiChowk – Live Kitchen Display System (KDS) Styles
+   High-contrast, landscape-optimised, large touch targets
+   ============================================================ */
+
+body[data-page="kitchen"] {
+  background-color: #0E0B09;
+  color: var(--cream);
+  min-height: 100dvh;
+  overflow-x: hidden;
+  font-family: var(--font-ui);
+}
+
+.kds-app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+/* ── KDS Header ─────────────────────────────────────────────── */
+.kds-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-3) var(--space-6);
+  background: #17120E;
+  border-bottom: 2px solid var(--copper);
+}
+
+.kds-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.kds-title {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  color: var(--copper);
+}
+
+.kds-clock {
+  font-family: monospace;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--cream-muted);
+}
+
+.kds-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* ── PIN Authentication Screen ──────────────────────────────── */
+.kds-pin-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(14, 11, 9, 0.96);
+  z-index: var(--z-top);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kds-pin-card {
+  width: 100%;
+  max-width: 380px;
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  padding: var(--space-8);
+  text-align: center;
+  box-shadow: var(--shadow-xl);
+}
+
+.kds-pin-input {
+  letter-spacing: 0.5em;
+  font-size: var(--text-2xl);
+  text-align: center;
+  margin: var(--space-4) 0;
+}
+
+/* ── Lanes Board Layout ─────────────────────────────────────── */
+.kds-lanes-board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+  flex: 1;
+  overflow-x: auto;
+}
+
+@media (max-width: 900px) {
+  .kds-lanes-board {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kds-lane {
+  background: #17120E;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 120px);
+}
+
+.kds-lane-header {
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid;
+}
+
+.lane-pending .kds-lane-header   { border-color: var(--brick); }
+.lane-preparing .kds-lane-header { border-color: var(--amber); }
+.lane-ready .kds-lane-header     { border-color: var(--sage); }
+
+.kds-lane-title {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.kds-lane-count {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: var(--bg-card);
+}
+
+.kds-tickets-container {
+  padding: var(--space-3);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  flex: 1;
+}
+
+/* ── KDS Ticket Card ────────────────────────────────────────── */
+.kds-ticket {
+  background: var(--bg-card);
+  border: 2px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  box-shadow: var(--shadow-md);
+  transition: border-color var(--dur-base);
+}
+
+.kds-ticket.timer-amber {
+  border-color: var(--amber);
+  box-shadow: 0 0 12px rgba(224, 169, 59, 0.3);
+}
+
+.kds-ticket.timer-brick {
+  border-color: var(--brick);
+  animation: flash-border 1.5s infinite;
+}
+
+@keyframes flash-border {
+  0%, 100% { box-shadow: 0 0 16px rgba(196, 83, 63, 0.6); }
+  50% { box-shadow: 0 0 4px rgba(196, 83, 63, 0.2); }
+}
+
+.kds-ticket-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.ticket-table-badge {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  color: var(--cream);
+}
+
+.ticket-timer {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.kds-ticket-items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.kds-ticket-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+
+.ticket-item-qty {
+  font-weight: 700;
+  color: var(--copper);
+  margin-right: var(--space-2);
+}
+
+.ticket-item-modifiers {
+  font-size: var(--text-xs);
+  color: var(--cream-muted);
+  display: block;
+}
+
+.ticket-item-note {
+  font-size: var(--text-xs);
+  color: var(--amber);
+  font-style: italic;
+  display: block;
+}
+
+.kds-ticket-footer {
+  margin-top: auto;
+  padding-top: var(--space-2);
+}
+
+.btn-advance {
+  width: 100%;
+  min-height: 48px;
+  font-size: var(--text-base);
+  font-weight: 700;
+}
+
+/* ── Stock Toggle Drawer ────────────────────────────────────── */
+.stock-panel-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-3);
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.stock-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-3);
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+
+/* ── Enhanced Mobile & Desktop KDS Polish ───────────────────── */
+.kds-header {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.kds-brand-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #22C55E;
+  box-shadow: 0 0 10px rgba(34, 197, 94, 0.7);
+  flex-shrink: 0;
+}
+
+.kds-clock {
+  display: block;
+  font-size: 12px;
+}
+
+.kds-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.kds-audio-pill.is-active {
+  background: rgba(34, 197, 94, 0.16);
+  border-color: rgba(34, 197, 94, 0.45);
+  color: #4ADE80;
+}
+
+.kds-sound-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 18px;
+  background: linear-gradient(90deg, rgba(224, 169, 59, 0.18), rgba(200, 119, 62, 0.14));
+  border-bottom: 1px solid rgba(224, 169, 59, 0.35);
+}
+
+.kds-new-order-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 18px;
+  background: linear-gradient(90deg, #C8773E, #EA580C);
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 14px;
+  animation: kds-slide-in 250ms ease;
+}
+
+@keyframes kds-slide-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.kds-mobile-tabs {
+  display: none;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #14100D;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+}
+
+.kds-tab-btn {
+  padding: 8px 14px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #241C17;
+  color: var(--cream-muted);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+  min-height: 36px;
+}
+
+.kds-tab-btn.active {
+  background: var(--copper);
+  color: #FFFFFF;
+  border-color: var(--copper);
+}
+
+@media (max-width: 900px) {
+  .kds-header {
+    padding: 10px 14px;
+  }
+  .kds-title {
+    font-size: 18px;
+  }
+  .kds-mobile-tabs {
+    display: flex;
+  }
+  .kds-lanes-board {
+    padding: 12px;
+  }
+  .kds-lane {
+    max-height: none;
+  }
+  .kds-lane.mobile-hidden {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .hide-xs {
+    display: none;
+  }
+}
+
+.kds-ticket.is-new-order {
+  border-color: #EA580C;
+  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.35), 0 10px 24px rgba(0, 0, 0, 0.4);
+}

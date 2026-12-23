@@ -1,466 +1,363 @@
 """
-Chai Chowk – AI Culinary Assistant Service
+AI culinary assistant service.
 
-Implements:
-  - System prompt constrained to currently available menu items
-  - Strict JSON schema output: {"reply": "...", "follow_ups": [...], "suggestions": [...]}
-  - Chat context retention (last 6 turns)
-  - Intent handling: bare number budget queries, dietary constraints, off-topic redirection
-  - Resilient Anthropic API calling with 10s timeout, model from env, and 1 retry on malformed JSON
-  - Transparent logging (source="ai" vs source="fallback")
-  - High-quality rule-based fallback generating specific, item-derived reasons (never generic repeats)
+Calls the Anthropic Messages API with multi-turn context and cart-aware
+pairing, and falls back to a multi-signal culinary & pairing engine when
+the API key is absent or unavailable.
 """
 from __future__ import annotations
 
 import json
-import logging
-import os
 import re
 from typing import Any
 
-logger = logging.getLogger("chaichowk.ai")
-if not logger.handlers:
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 
-# ── Dietary & Flavor Keywords ────────────────────────────────────────────────
-DIETARY_MAP = {
-    "vegan": {"field": "is_vegan", "value": True},
-    "plant-based": {"field": "is_vegan", "value": True},
-    "dairy-free": {"field": "is_vegan", "value": True},
-    "veg": {"field": "is_veg", "value": True},
-    "vegetarian": {"field": "is_veg", "value": True},
-    "jain": {"field": "is_veg", "value": True, "no_root": True},
-    "no onion": {"no_onion": True},
-    "no garlic": {"no_garlic": True},
-    "gluten-free": {"field": "is_gluten_free", "value": True},
-    "gf": {"field": "is_gluten_free", "value": True},
-    "nut-free": {"field": "is_nut_free", "value": True},
-}
+# ── Multi-signal culinary & pairing engine (smart local fallback) ─────────────
 
-OFF_TOPIC_KEYWORDS = [
-    "weather", "crypto", "bitcoin", "politics", "president", "election",
-    "homework", "essay", "stock market", "coding", "python", "javascript"
+_SYNONYM_GROUPS: list[tuple[list[str], list[str]]] = [
+    (["chai", "tea", "masala", "kulhad", "adrak", "cutting"], ["chai", "tea", "masala", "adrak", "elaichi", "kahwa", "irani"]),
+    (["coffee", "espresso", "latte", "cappuccino", "brew", "mocha", "caffeine"], ["coffee", "espresso", "latte", "cappuccino", "americano", "mocha", "brew"]),
+    (["cold", "iced", "chilled", "cool", "refreshing", "summer", "shake", "frappe"], ["cold", "iced", "chill", "shake", "frappe", "mojito", "cooler", "brew"]),
+    (["hot", "warm", "cozy", "rainy", "comfort"], ["hot", "warm", "chai", "soup", "maggi", "bun", "toast"]),
+    (["spicy", "hot", "fiery", "heat", "masaledar", "tangy", "chatpata"], ["spicy", "peri", "masala", "chilli", "jalapeno", "tandoori", "schezwan"]),
+    (["sweet", "dessert", "sugary", "chocolate", "cake", "brownie"], ["sweet", "dessert", "chocolate", "brownie", "cake", "cookie", "caramel", "honey", "waffle"]),
+    (["snack", "bite", "quick", "street", "crispy", "crunchy", "samosa", "fries"], ["snack", "samosa", "bun", "toast", "fries", "pakora", "sandwich", "maggi", "puff", "nachos"]),
+    (["cheese", "cheesy", "creamy", "melted"], ["cheese", "cheesy", "paneer", "creamy", "butter", "maska"]),
+    (["ginger", "adrak"], ["ginger", "adrak"]),
+    (["healthy", "light", "fresh", "diet", "low calorie"], ["healthy", "light", "green", "kahwa", "salad", "oat", "grilled"]),
+    (["filling", "heavy", "hungry", "meal", "breakfast", "brunch"], ["sandwich", "maggi", "toast", "bowl", "platter", "combo", "bun", "panini"]),
 ]
 
-ABUSIVE_PATTERNS = [
-    r"\b(stupid|idiot|dumb|hate|fool)\b"
-]
+_BEVERAGE_SLUGS = {"chai-specials", "hot-beverages", "cold-beverages", "beverages", "chai", "coffee"}
+_FOOD_SLUGS = {"snacks", "street-bites", "desserts", "bakery", "food", "quick-bites", "mains"}
 
 
-def extract_budget(query: str) -> int | None:
-    """Extract budget in rupees from queries like '300', 'under 250', 'within 400', 'rs 150'."""
-    q = query.strip().lower()
-
-    # Case 1: Bare number like "300" or "Rs. 300" or "300rs"
-    bare_match = re.fullmatch(r"(?:rs\.?\s*|inr\s*)?(\d{2,4})(?:\s*rs|\s*rupees)?", q)
-    if bare_match:
-        return int(bare_match.group(1))
-
-    # Case 2: Under / below / budget / within / max 300
-    phrased_match = re.search(r"(?:under|below|within|max|budget(?:\s*of)?|around|less than)\s*(?:rs\.?\s*)?(\d{2,4})", q)
-    if phrased_match:
-        return int(phrased_match.group(1))
-
-    return None
-
-
-def is_bare_budget_query(query: str) -> int | None:
-    """Returns the budget integer if the query is solely or predominantly a bare number."""
-    q = query.strip().lower()
-    m = re.fullmatch(r"(?:rs\.?\s*|inr\s*)?(\d{2,4})(?:\s*rs|\s*rupees|\s*bucks|\s*/-)?", q)
+def _extract_price_cap(q: str) -> float | None:
+    m = re.search(r"(?:under|below|less than|within|max|budget)\s*(?:rs\.?|inr|₹)?\s*(\d+)", q)
     if m:
-        return int(m.group(1))
+        return float(m.group(1))
+    if any(w in q for w in ("cheap", "budget", "affordable", "inexpensive")):
+        return 180.0
     return None
 
 
-def is_off_topic(query: str) -> bool:
-    q = query.lower()
-    return any(word in q for word in OFF_TOPIC_KEYWORDS)
+def _is_beverage(item: dict) -> bool:
+    slug = (item.get("category_slug") or "").lower()
+    name = (item.get("name") or "").lower()
+    if slug in _BEVERAGE_SLUGS:
+        return True
+    return any(w in name for w in ("chai", "tea", "coffee", "latte", "brew", "shake", "cooler", "mojito"))
 
 
-def is_abusive(query: str) -> bool:
-    q = query.lower()
-    return any(re.search(pat, q) for pat in ABUSIVE_PATTERNS)
+def _build_item_reason(item: dict, q: str, paired_with: str | None = None) -> str:
+    parts: list[str] = []
+    if paired_with:
+        parts.append(f"Pairs wonderfully with {paired_with}")
+    if item.get("is_vegan"):
+        parts.append("100% plant-based")
+    elif item.get("is_gluten_free"):
+        parts.append("gluten-free")
+    if int(item.get("spice_level") or 0) >= 2 and any(w in q for w in ("spicy", "hot", "fiery", "chatpata")):
+        parts.append("bold spicy kick")
+    elif "bestseller" in (item.get("tags") or "").lower():
+        parts.append("cafe bestseller")
+    elif item.get("description"):
+        desc = item["description"].strip().rstrip(".")
+        if len(desc) > 65:
+            desc = desc[:62].rsplit(" ", 1)[0] + "..."
+        parts.append(desc)
+
+    price = int(round(float(item.get("base_price", 0))))
+    summary = " — ".join(parts[:2]) if parts else "Freshly crafted in our kitchen"
+    return f"{summary} (Rs. {price})"
 
 
-# ── Intelligent Fallback Engine ──────────────────────────────────────────────
-
-def _build_item_specific_reason(item: dict, user_query: str) -> str:
-    """
-    Generate an authentic, attribute-derived reason based on real dish data.
-    Never outputs generic phrases like 'one of our bestsellers'.
-    """
-    name = item.get("name", "")
-    price = int(item.get("base_price", 0))
-    spice = int(item.get("spice_level", 0))
-    is_veg = item.get("is_veg", True)
-    tags = [t.strip().lower() for t in (item.get("tags") or "").split(",") if t.strip()]
-    desc = item.get("description", "")
-    cat = item.get("category_name", item.get("category_slug", "")).lower()
-
-    # Attribute snippets
-    spice_desc = "mildly spiced" if spice == 1 else ("medium spice" if spice == 2 else "fiery & bold")
-    prep_est = "ready in about 6-8 minutes" if "beverage" in cat or "chai" in cat else "freshly made in 10-12 minutes"
-    diet_label = "Pure vegetarian" if is_veg else "Hearty non-veg"
-
-    q = user_query.lower()
-
-    if "chai" in name.lower() or "chai" in cat:
-        if "kulhad" in desc.lower() or "tandoori" in name.lower():
-            return f"Smoky clay-baked brew, Rs. {price}, crafted with slow-simmered whole spices."
-        if "kahwa" in name.lower():
-            return f"Traditional Kashmiri green tea infused with saffron strands and whole crushed almonds, Rs. {price}."
-        if "masala" in name.lower() or "cutting" in name.lower():
-            return f"Robust Assam CTC blend brewed with fresh ginger and crushed green cardamom, Rs. {price}."
-        return f"{diet_label} slow-simmered specialty tea, Rs. {price}, {prep_est}."
-
-    if "coffee" in name.lower() or "cold brew" in name.lower() or "latte" in name.lower():
-        if "cold brew" in name.lower():
-            return f"Steeped cold for 16 hours for a silky, low-acidity profile, Rs. {price}."
-        if "vanilla" in name.lower():
-            return f"Chilled espresso poured over creamy milk and Madagascar vanilla, Rs. {price}."
-        return f"Freshly pulled Nilgiri estate roast with rich crema, Rs. {price}."
-
-    if "pav" in name.lower() or "toast" in name.lower() or "quesadilla" in name.lower() or "snack" in cat:
-        if "pav" in name.lower():
-            return f"Toasted in pure butter with spiced potato filling and mint chutney ({spice_desc}), Rs. {price}."
-        if "quesadilla" in name.lower():
-            return f"Crispy grilled tortilla loaded with sweet corn, jalapenos and melted mozzarella, Rs. {price}."
-        if "toast" in name.lower():
-            return f"Tandoor-marinated cottage cheese on artisanal sourdough, Rs. {price}."
-        return f"{spice_desc.capitalize()} savory bite, Rs. {price}, {prep_est}."
-
-    if "dessert" in cat or "brownie" in name.lower() or "tiramisu" in name.lower() or "falooda" in name.lower():
-        if "tiramisu" in name.lower():
-            return f"Warm saffron gulab jamun layered with airy mascarpone and cocoa, Rs. {price}."
-        if "brownie" in name.lower():
-            return f"70% dark Belgian cocoa warm brownie with a molten center, Rs. {price}."
-        return f"Slow-crafted sweet delicacy, Rs. {price}, perfect after your savory order."
-
-    # General fallback using real metadata
-    traits = []
-    if "bestseller" in tags:
-        traits.append("house signature recipe")
-    traits.append(f"Rs. {price}")
-    traits.append(spice_desc)
-    traits.append(prep_est)
-    return f"{name}: {', '.join(traits)}."
+def _suggest_follow_ups(q: str, suggestions: list[dict], menu_items: list[dict]) -> list[str]:
+    chips: list[str] = []
+    if not any(w in q for w in ("under", "below", "cheap", "budget")):
+        chips.append("Best options under Rs. 150")
+    if not any(w in q for w in ("pair", "combo", "snack")):
+        chips.append("Pair with a snack or chai")
+    if not any(w in q for w in ("vegan", "gluten")):
+        chips.append("Show vegan-friendly picks")
+    return chips[:3]
 
 
-def generate_fallback_response(query: str, menu_items: list[dict]) -> dict:
-    """
-    Ranks items using multi-criteria scoring and generates authentic reasons.
-    """
+def _smart_local_engine(
+    query: str,
+    menu_items: list[dict],
+    history: list[dict] | None = None,
+    cart_items: list[dict] | None = None,
+) -> dict:
+    """Multi-signal culinary scoring, dietary filtering, and pairing engine."""
     q = query.lower().strip()
-    bare_budget = is_bare_budget_query(query)
 
-    # 1. Bare number budget handling
-    if bare_budget is not None:
-        budget_items = [it for it in menu_items if float(it.get("base_price", 0)) <= bare_budget]
-        # Pick up to 3 diverse items within budget
-        budget_items.sort(key=lambda x: (x.get("is_veg", True), -float(x.get("base_price", 0))))
-        selected = budget_items[:3]
+    # Incorporate recent user context on short follow-ups ("make it cheaper", "something else", "more spicy")
+    effective_q = q
+    if history and len(q.split()) <= 5:
+        prev_user = [m.get("content", "") for m in history if m.get("role") == "user"]
+        if prev_user and any(w in q for w in ("cheaper", "less", "instead", "else", "pair", "with", "more", "another")):
+            effective_q = f"{prev_user[-1].lower()} {q}"
 
-        suggestions = [
-            {
-                "item_id": it["id"],
-                "reason": _build_item_specific_reason(it, query),
-            }
-            for it in selected
-        ]
+    price_cap = _extract_price_cap(effective_q)
+    want_vegan = any(w in effective_q for w in ("vegan", "plant-based", "plant based", "dairy-free", "dairy free"))
+    want_veg = want_vegan or any(w in effective_q for w in ("vegetarian", "veg ", "pure veg", "no meat"))
+    want_gf = any(w in effective_q for w in ("gluten-free", "gluten free", "no gluten"))
+    want_nut_free = any(w in effective_q for w in ("nut-free", "nut free", "no nuts", "peanut"))
+    want_mild = any(w in effective_q for w in ("not spicy", "no spice", "mild", "less spicy"))
+    want_not_sweet = any(w in effective_q for w in ("not too sweet", "less sweet", "unsweetened", "no sugar"))
+    want_combo = any(w in effective_q for w in ("combo", "pair", "pairing", "with "))
 
-        return {
-            "reply": f"Rs. {bare_budget} budget noted. Here are our top hand-crafted selections comfortably within your budget:",
-            "follow_ups": [
-                "Under Rs. 150 chai & snacks",
-                "Cold drinks & coolers",
-                "Something spicy & filling"
-            ],
-            "suggestions": suggestions,
-            "source": "fallback",
-        }
+    cart_ids = {int(c["id"]) for c in (cart_items or []) if isinstance(c, dict) and str(c.get("id", "")).isdigit()}
+    cart_names = [str(c.get("name", "")) for c in (cart_items or []) if isinstance(c, dict) and c.get("name")]
 
-    # 2. Off-topic handling
-    if is_off_topic(query):
-        return {
-            "reply": "I am your Chai Chowk assistant. I am dedicated to helping you discover our artisanal teas, estate coffees, and slow-crafted bites. What flavors or dishes are you in the mood for?",
-            "follow_ups": [
-                "Show me house chai specials",
-                "What is good for breakfast?",
-                "Something light with coffee"
-            ],
-            "suggestions": [],
-            "source": "fallback",
-        }
+    # Tokenize query words (>= 3 chars) for direct text matching
+    query_words = [w for w in re.findall(r"[a-z]+", effective_q) if len(w) >= 3]
 
-    # 3. Abusive input handling
-    if is_abusive(query):
-        return {
-            "reply": "I am here to ensure you have a wonderful dining experience at Chai Chowk. Let me know what you would like to eat or drink today.",
-            "follow_ups": ["View bestsellers", "Chai Specials", "Quick snacks"],
-            "suggestions": [],
-            "source": "fallback",
-        }
+    scored_items: list[tuple[float, dict]] = []
+    for item in menu_items:
+        # Hard dietary & price filters
+        if want_vegan and not item.get("is_vegan"):
+            continue
+        if want_veg and not item.get("is_veg"):
+            continue
+        if want_gf and not item.get("is_gluten_free"):
+            continue
+        if want_nut_free and not item.get("is_nut_free"):
+            continue
+        price = float(item.get("base_price", 0))
+        if price_cap is not None and price > price_cap:
+            continue
 
-    # 4. Multi-criteria matching
-    budget = extract_budget(query)
-    is_vegan_req = "vegan" in q or "plant" in q or "dairy-free" in q
-    is_veg_req = is_vegan_req or "veg" in q or "vegetarian" in q or "jain" in q
-    is_gf_req = "gluten-free" in q or "gf" in q
-    is_cold_req = any(w in q for w in ["cold", "iced", "chilled", "refreshing", "cooler", "frappe"])
-    is_hot_req = any(w in q for w in ["hot", "warm", "steaming", "fresh brew"])
-    is_spicy_req = any(w in q for w in ["spicy", "tikka", "fiery", "masala", "chilli", "pepper"])
-    is_sweet_req = any(w in q for w in ["sweet", "dessert", "sugar", "chocolate", "mithai"])
+        spice = int(item.get("spice_level") or 0)
+        if want_mild and spice >= 2:
+            continue
 
-    scored: list[tuple[float, dict]] = []
+        haystack = " ".join([
+            (item.get("name") or "").lower(),
+            (item.get("description") or "").lower(),
+            (item.get("tags") or "").lower(),
+            (item.get("category_name") or "").lower(),
+            (item.get("category_slug") or "").lower(),
+        ])
 
-    for it in menu_items:
+        if want_not_sweet and any(w in haystack for w in ("chocolate", "brownie", "caramel", "sweet", "syrup", "dessert")):
+            continue
+
         score = 0.0
-        price = float(it.get("base_price", 0))
-        tags = [t.strip().lower() for t in (it.get("tags") or "").split(",") if t.strip()]
-        desc = (it.get("description") or "").lower()
-        name = it.get("name", "").lower()
-        cat = (it.get("category_slug") or it.get("category_name") or "").lower()
 
-        # Strict dietary exclusions
-        if is_vegan_req and not it.get("is_vegan"):
-            continue
-        if is_veg_req and not it.get("is_veg"):
-            continue
-        if is_gf_req and not it.get("is_gluten_free"):
-            continue
-        if budget is not None and price > budget:
-            continue
+        # 1. Direct query word matches
+        for w in query_words:
+            if w in (item.get("name") or "").lower():
+                score += 4.0
+            elif w in haystack:
+                score += 2.0
 
-        # Tag & keyword match scoring
-        for word in q.split():
-            if len(word) > 2:
-                if word in name:
-                    score += 5.0
-                if word in tags:
-                    score += 4.0
-                if word in desc:
-                    score += 2.0
-                if word in cat:
-                    score += 3.0
+        # 2. Synonym group matches
+        for triggers, targets in _SYNONYM_GROUPS:
+            if any(t in effective_q for t in triggers):
+                matches = sum(1 for tgt in targets if tgt in haystack)
+                if matches:
+                    score += 2.5 + min(matches, 3) * 0.8
 
-        if is_cold_req and ("cold" in tags or "cold" in cat or "cold" in name or "iced" in name or "cooler" in name):
-            score += 4.0
-        if is_hot_req and ("hot" in cat or "chai" in cat or "warm" in desc or "hot" in name):
-            score += 4.0
-        if is_spicy_req:
-            score += int(it.get("spice_level", 0)) * 2.5
-        if is_sweet_req and ("dessert" in cat or "sweet" in tags or "chocolate" in name):
-            score += 5.0
-        if "bestseller" in tags or "popular" in tags:
-            score += 2.0
+        # 3. Spice preference
+        if any(w in effective_q for w in ("spicy", "hot", "fiery", "heat", "chatpata")):
+            if spice >= 2:
+                score += 3.5
+            elif spice == 1:
+                score += 1.0
 
-        # Small diversity bonus based on sort_order
-        score += max(0, 10 - int(it.get("sort_order", 0))) * 0.1
+        # 4. Bestseller / popular boost
+        tags_str = (item.get("tags") or "").lower()
+        if "bestseller" in tags_str or "popular" in tags_str:
+            score += 1.2
 
-        scored.append((score, it))
+        # 5. Avoid items already in cart unless directly named
+        if item["id"] in cart_ids:
+            score -= 3.0
 
-    # Sort descending by score
-    scored.sort(key=lambda x: x[0], reverse=True)
+        # 6. Cart-aware pairing boost
+        if cart_items:
+            cart_has_bev = any(
+                any(w in cn.lower() for w in ("chai", "tea", "coffee", "latte", "brew", "shake"))
+                for cn in cart_names
+            )
+            if cart_has_bev and not _is_beverage(item):
+                score += 1.5
+            elif not cart_has_bev and _is_beverage(item):
+                score += 1.5
 
-    # Take top 1 to 4 dishes
-    selected_items = [item for score, item in scored[:3] if score > 0]
+        scored_items.append((score, item))
 
-    # Fallback to general diverse recommendations if no keywords matched
-    if not selected_items:
-        seen_cats = set()
-        for it in menu_items:
-            cat = it.get("category_id", 0)
-            if cat not in seen_cats:
-                selected_items.append(it)
-                seen_cats.add(cat)
-            if len(selected_items) == 3:
-                break
+    scored_items.sort(key=lambda pair: (pair[0], -float(pair[1].get("base_price", 0))), reverse=True)
 
+    # Pick top 3 (with combo diversity if user asked for combo/pairing)
+    selected: list[dict] = []
+    if want_combo and len(scored_items) >= 2:
+        bevs = [it for sc, it in scored_items if sc > 0 and _is_beverage(it)]
+        foods = [it for sc, it in scored_items if sc > 0 and not _is_beverage(it)]
+        if bevs and foods:
+            selected = [bevs[0], foods[0]]
+            for _, it in scored_items:
+                if it not in selected and len(selected) < 3:
+                    selected.append(it)
+
+    if not selected:
+        selected = [it for sc, it in scored_items if sc > 0][:3]
+
+    # Fallback if nothing matched positive score
+    if not selected and scored_items:
+        selected = [it for _, it in scored_items[:3]]
+
+    if not selected:
+        msg = "I couldn't find an exact match for those filters"
+        if price_cap is not None:
+            msg += f" under Rs. {int(price_cap)}"
+        msg += ". Try relaxing one filter or ask for our bestsellers!"
+        return {
+            "reply": msg,
+            "suggestions": [],
+            "follow_up_chips": ["Show bestsellers", "Best chai & snack combo", "Options under Rs. 200"],
+            "source": "smart_engine",
+        }
+
+    paired_ref = cart_names[0] if cart_names and "pair" in q else None
     suggestions = [
         {
             "item_id": it["id"],
-            "reason": _build_item_specific_reason(it, query),
+            "reason": _build_item_reason(it, effective_q, paired_with=paired_ref),
         }
-        for it in selected_items
+        for it in selected
     ]
 
-    follow_ups = [
-        "Pair with hot Masala Chai",
-        "Something spicy under Rs. 200",
-        "View house desserts"
-    ]
+    # Craft a warm, contextual reply
+    if want_combo and len(selected) >= 2:
+        reply = f"Here's a handpicked Chai Chowk pairing — {selected[0]['name']} with {selected[1]['name']}:"
+    elif cart_names and any(w in q for w in ("pair", "with", "complete")):
+        reply = f"To pair with {cart_names[0]} in your cart, you'll love these:"
+    elif price_cap is not None:
+        reply = f"Here are our top picks under Rs. {int(price_cap)}:"
+    elif want_vegan:
+        reply = "Here are our freshest plant-based & vegan-friendly picks:"
+    else:
+        reply = "Here are my top picks from the Chai Chowk kitchen for you:"
 
     return {
-        "reply": f"I have curated these recommendations matching \"{query}\":",
-        "follow_ups": follow_ups,
+        "reply": reply,
         "suggestions": suggestions,
-        "source": "fallback",
+        "follow_up_chips": _suggest_follow_ups(effective_q, suggestions, menu_items),
+        "source": "smart_engine",
     }
 
 
-# ── Anthropic Claude Integration ─────────────────────────────────────────────
-
-def call_anthropic_api(
-    query: str,
-    menu_items: list[dict],
-    chat_history: list[dict],
-    api_key: str,
-    model: str,
-    timeout_sec: float = 10.0,
-) -> dict | None:
-    """
-    Calls Anthropic Messages API with strict schema, timeout, and clean retry logic.
-    Returns parsed JSON dict or None on failure.
-    """
-    if not api_key or not api_key.strip():
-        logger.info("[AI] Anthropic API key not provided in environment. Proceeding to intelligent fallback engine.")
-        return None
-
-    # Prepare slim menu payload with prices in paise and key attributes
-    slim_menu = []
-    valid_ids: set[int] = set()
-    for it in menu_items:
-        valid_ids.add(it["id"])
-        slim_menu.append({
-            "id": it["id"],
-            "name": it["name"],
-            "description": (it.get("description") or "")[:110],
-            "price_paise": int(round(float(it.get("base_price", 0)) * 100)),
-            "is_veg": bool(it.get("is_veg")),
-            "is_vegan": bool(it.get("is_vegan")),
-            "is_gluten_free": bool(it.get("is_gluten_free")),
-            "spice_level": int(it.get("spice_level", 0)),
-            "allergens": it.get("allergens") or "",
-            "tags": it.get("tags") or "",
-            "category": it.get("category_name", it.get("category_slug", "Cafe Menu")),
-        })
-
-    system_prompt = (
-        "You are the Chai Chowk Assistant for 'Chai Chowk' artisanal cafe. "
-        "Recommend ONLY items present in the provided JSON menu list. "
-        "Strict rules:\n"
-        "1. Never invent or hallucinate items, prices, or ingredients.\n"
-        "2. Adhere strictly to user dietary constraints (veg, vegan, Jain, gluten-free, no onion, allergens).\n"
-        "3. Respect explicit budget constraints (in rupees). Drop items exceeding the budget.\n"
-        "4. If the user query is solely a bare number (e.g. '300'), treat it as a budget in rupees. Ask one short, warm clarifying question and offer follow_ups.\n"
-        "5. For each suggested item, write a SPECIFIC, authentic one-sentence reason referencing real flavors, preparation, or pairing. NEVER say 'one of our bestsellers' or repeat generic phrases.\n"
-        "6. Suggest 1 to 4 items.\n"
-        "7. If user is off-topic, politely redirect them back to Chai Chowk food and beverages.\n"
-        "8. Return ONLY valid JSON in this exact structure with no markdown code blocks:\n"
-        '{"reply": "<warm concise response>", "follow_ups": ["<short prompt 1>", "<short prompt 2>", "<short prompt 3>"], "suggestions": [{"item_id": <int>, "reason": "<specific sentence>"}]}'
-    )
-
-    # Format context (last 6 turns max)
-    messages: list[dict[str, str]] = []
-    trimmed_history = chat_history[-6:] if chat_history else []
-    for turn in trimmed_history:
-        role = "user" if turn.get("role") == "user" else "assistant"
-        content = turn.get("content", "").strip()
-        if content:
-            messages.append({"role": role, "content": content})
-
-    # Append current user prompt with menu catalog injection
-    current_user_content = (
-        f"Available Menu Catalog:\n{json.dumps(slim_menu)}\n\n"
-        f"User Query: {query}"
-    )
-    messages.append({"role": "user", "content": current_user_content})
-
-    def _execute_call(attempt: int) -> dict | None:
-        try:
-            import anthropic
-            client = anthropic.Anthropic(api_key=api_key, timeout=timeout_sec)
-            logger.info(f"[AI] Calling Anthropic (model={model}, attempt={attempt}, items={len(slim_menu)})")
-
-            response = client.messages.create(
-                model=model,
-                max_tokens=600,
-                system=system_prompt,
-                messages=messages,
-            )
-            raw_text = response.content[0].text.strip()
-
-            # Strip possible markdown code fences
-            cleaned = re.sub(r"^```(?:json)?\s*", "", raw_text)
-            cleaned = re.sub(r"\s*```$", "", cleaned).strip()
-
-            data = json.loads(cleaned)
-
-            if not isinstance(data.get("reply"), str):
-                raise ValueError("Missing 'reply' string")
-            if not isinstance(data.get("suggestions"), list):
-                raise ValueError("Missing 'suggestions' list")
-
-            budget = extract_budget(query)
-            clean_suggestions = []
-            id_to_item = {it["id"]: it for it in menu_items}
-
-            for s in data["suggestions"]:
-                if isinstance(s, dict) and isinstance(s.get("item_id"), int):
-                    iid = s["item_id"]
-                    if iid in valid_ids and iid in id_to_item:
-                        item_obj = id_to_item[iid]
-                        # Filter out items over budget
-                        if budget is not None and float(item_obj.get("base_price", 0)) > budget:
-                            continue
-                        clean_suggestions.append({
-                            "item_id": iid,
-                            "reason": str(s.get("reason", "")).strip() or _build_item_specific_reason(item_obj, query)
-                        })
-
-            return {
-                "reply": data["reply"],
-                "follow_ups": data.get("follow_ups", [])[:3] if isinstance(data.get("follow_ups"), list) else [],
-                "suggestions": clean_suggestions[:4],
-                "source": "ai",
-            }
-        except Exception as exc:
-            logger.warning(f"[AI] Attempt {attempt} failed: {type(exc).__name__}: {str(exc)}")
-            return None
-
-    # First attempt
-    res = _execute_call(attempt=1)
-    if res is not None:
-        logger.info(f"[AI] Response generated successfully via {model}")
-        return res
-
-    # 1 retry on failure
-    logger.info("[AI] Retrying Anthropic API call once...")
-    res = _execute_call(attempt=2)
-    if res is not None:
-        logger.info(f"[AI] Retry succeeded via {model}")
-        return res
-
-    logger.warning("[AI] Both Anthropic attempts failed. Reverting to rule-based fallback engine.")
-    return None
-
+# ── Anthropic API call ────────────────────────────────────────────────────────
 
 def get_suggestions(
     query: str,
     menu_items: list[dict],
-    chat_history: list[dict] | None = None,
-    api_key: str = "",
-    model: str = "claude-3-haiku-20240307",
+    api_key: str,
+    model: str,
+    history: list[dict] | None = None,
+    cart_items: list[dict] | None = None,
 ) -> dict:
     """
-    Main entry point for AI suggestions.
-    Checks API credentials, attempts Anthropic with timeout/retry, and seamlessly
-    falls back to the multi-criteria engine.
+    Call Anthropic with conversation & cart context and return structured suggestions.
+    Falls back to the smart local culinary engine on any failure or missing key.
     """
-    if chat_history is None:
-        chat_history = []
+    if not api_key:
+        return _smart_local_engine(query, menu_items, history=history, cart_items=cart_items)
 
-    ai_result = call_anthropic_api(
-        query=query,
-        menu_items=menu_items,
-        chat_history=chat_history,
-        api_key=api_key,
-        model=model,
+    # Slim the menu payload to reduce tokens while keeping category & dietary metadata
+    slim_menu = [
+        {
+            "id":          it["id"],
+            "name":        it["name"],
+            "category":    it.get("category_name") or it.get("category_slug") or "",
+            "description": (it.get("description") or "")[:120],
+            "price":       float(it["base_price"]),
+            "is_veg":      bool(it.get("is_veg")),
+            "is_vegan":    bool(it.get("is_vegan")),
+            "is_gf":       bool(it.get("is_gluten_free")),
+            "is_nut_free": bool(it.get("is_nut_free", True)),
+            "spice":       int(it.get("spice_level", 0)),
+            "allergens":   it.get("allergens", ""),
+            "tags":        it.get("tags", ""),
+        }
+        for it in menu_items
+    ]
+    valid_ids = {it["id"] for it in menu_items}
+
+    system_prompt = (
+        "You are ChaiChowk's warm, knowledgeable AI culinary assistant at an Indian specialty cafe. "
+        "Recommend ONLY items from the JSON menu list provided. "
+        "Respect the customer's dietary needs, allergies, budget, spice level, and current cart items (suggest complementary pairings!). "
+        "Reply in a warm, concise tone. "
+        "Return ONLY valid JSON in this exact shape (no markdown fences): "
+        '{"reply": "<conversational reply>", '
+        '"suggestions": [{"item_id": <int>, "reason": "<one specific, appetizing sentence>"}], '
+        '"follow_up_chips": ["<short follow-up prompt 1>", "<short follow-up prompt 2>"]} '
+        "Up to 3 suggestions and up to 3 short follow_up_chips. "
+        "If no item matches, return an empty suggestions array and explain why."
     )
 
-    if ai_result is not None:
-        return ai_result
+    messages: list[dict[str, str]] = []
+    for turn in (history or [])[-6:]:
+        role = turn.get("role")
+        content = str(turn.get("content") or "").strip()
+        if role in ("user", "assistant") and content:
+            messages.append({"role": role, "content": content[:300]})
 
-    # Fallback path
-    return generate_fallback_response(query, menu_items)
+    cart_summary = ""
+    if cart_items:
+        cart_names = [f"{c.get('name', 'Item')} x{c.get('qty', 1)}" for c in cart_items if isinstance(c, dict)]
+        if cart_names:
+            cart_summary = f"\nCustomer's current cart: {', '.join(cart_names)}"
+
+    user_message = (
+        f"Menu: {json.dumps(slim_menu)}{cart_summary}\n\n"
+        f"Customer request: {query}"
+    )
+    messages.append({"role": "user", "content": user_message})
+
+    try:
+        import anthropic  # type: ignore
+        client = anthropic.Anthropic(api_key=api_key)
+        message = client.messages.create(
+            model=model,
+            max_tokens=600,
+            system=system_prompt,
+            messages=messages,
+        )
+        raw = message.content[0].text.strip()
+
+        # Strip accidental markdown fences
+        raw = re.sub(r"^```(?:json)?\s*", "", raw)
+        raw = re.sub(r"\s*```$", "", raw)
+
+        parsed = json.loads(raw)
+
+        if not isinstance(parsed.get("reply"), str):
+            raise ValueError("Missing reply field")
+        suggestions = parsed.get("suggestions", [])
+        if not isinstance(suggestions, list):
+            raise ValueError("suggestions must be a list")
+
+        clean_suggestions = [
+            s for s in suggestions
+            if isinstance(s, dict)
+            and isinstance(s.get("item_id"), int)
+            and s["item_id"] in valid_ids
+        ][:3]
+
+        raw_chips = parsed.get("follow_up_chips", [])
+        clean_chips = [str(c).strip() for c in raw_chips if isinstance(c, str) and c.strip()][:3]
+
+        return {
+            "reply": parsed["reply"],
+            "suggestions": clean_suggestions,
+            "follow_up_chips": clean_chips,
+            "source": "ai",
+        }
+
+    except Exception:
+        return _smart_local_engine(query, menu_items, history=history, cart_items=cart_items)

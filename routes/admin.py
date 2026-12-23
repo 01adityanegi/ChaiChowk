@@ -158,40 +158,6 @@ def admin_menu():
     return jsonify(items=items, categories=categories)
 
 
-@bp.route("/admin/menu/image-audit")
-@_require_admin
-def admin_menu_image_audit():
-    """Admin quality audit: flags menu items with missing or mismatched dish imagery."""
-    items = execute(
-        """SELECT mi.id, mi.name, mi.image_url, c.name AS category_name
-           FROM menu_items mi
-           JOIN categories c ON c.id = mi.category_id
-           ORDER BY mi.id"""
-    )
-    flagged = []
-    for it in items:
-        url = (it.get("image_url") or "").strip()
-        name = it["name"].lower()
-        issue = None
-        if not url:
-            issue = "Missing image URL"
-        elif "pav" in name and "photo-1601050690597" in url:
-            issue = "Image depicts Samosa instead of authentic Pav dish"
-        elif url.endswith("samosa.jpg") and "samosa" not in name:
-            issue = "Samosa image mapped to non-samosa dish"
-
-        if issue:
-            flagged.append({
-                "item_id": it["id"],
-                "name": it["name"],
-                "category": it["category_name"],
-                "image_url": url,
-                "issue": issue,
-            })
-
-    return jsonify(total_items=len(items), flagged_count=len(flagged), review_list=flagged)
-
-
 @bp.route("/admin/menu/items", methods=["POST"])
 @_require_admin
 @_verify_csrf
@@ -530,7 +496,7 @@ def export_sales():
         writer.writerow({
             "date": str(r["order_date"]),
             "invoice_no": r["invoice_no"],
-            "table": r["table"],
+            "table": "Home Delivery" if r["table"] == 0 else f"Table {r['table']}",
             "items": items_str,
             "subtotal": f"{subtotal:.2f}",
             "discount": f"{discount:.2f}",
@@ -547,4 +513,149 @@ def export_sales():
     response.headers["Content-Type"] = "text/csv; charset=utf-8"
     response.headers["Content-Disposition"] = f"attachment; filename=sales_export_{start_dt[:10]}_to_{end_dt[:10]}.csv"
     return response
+
+
+# ── Inventory & Restock Alerts ─────────────────────────────────────────────
+
+@bp.route("/admin/inventory", methods=["GET"])
+@_require_admin
+def get_inventory_alerts():
+    """Returns inventory items with low stock (< 10 units or is_low_stock = TRUE)."""
+    rows = execute(
+        """
+        SELECT 
+            mi.id,
+            mi.name,
+            c.name AS category_name,
+            COALESCE(mi.stock_quantity, 0) AS stock_quantity,
+            50 AS max_stock,
+            mi.is_low_stock,
+            mi.is_available
+        FROM menu_items mi
+        LEFT JOIN categories c ON c.id = mi.category_id
+        WHERE mi.is_low_stock = TRUE OR COALESCE(mi.stock_quantity, 0) < 10
+        ORDER BY mi.stock_quantity ASC, mi.name ASC
+        """
+    )
+    items = []
+    for r in rows:
+        items.append({
+            "id": r["id"],
+            "name": r["name"],
+            "category_name": r["category_name"] or "Cafe",
+            "stock_quantity": int(r["stock_quantity"]),
+            "max_stock": int(r["max_stock"]),
+            "is_low_stock": bool(r["is_low_stock"]),
+            "is_available": bool(r["is_available"]),
+        })
+    return jsonify(items=items)
+
+
+@bp.route("/admin/inventory/<int:item_id>/restock", methods=["POST"])
+@_require_admin
+@_verify_csrf
+def request_item_restock(item_id: int):
+    """Logs a restock request to audit_logs and updates stock to standard capacity."""
+    item = execute_one("SELECT id, name, stock_quantity FROM menu_items WHERE id = %s", (item_id,))
+    if not item:
+        return _error("Item not found", "NOT_FOUND", 404)
+
+    admin_id = session.get("admin_user_id", 1)
+    admin_name = session.get("admin_username", "admin")
+
+    execute(
+        "UPDATE menu_items SET stock_quantity = 50, is_low_stock = FALSE, updated_at = NOW() WHERE id = %s",
+        (item_id,),
+        commit=True,
+    )
+
+    details = f"Restock requested by {admin_name} for '{item['name']}' (Previous stock: {item['stock_quantity']})"
+    execute_insert(
+        """
+        INSERT INTO audit_logs (actor_type, actor_id, action, target_type, target_id, details, created_at)
+        VALUES ('staff', %s, 'RESTOCK_REQUESTED', 'menu_item', %s, %s, NOW())
+        """,
+        (admin_id, item_id, details),
+    )
+
+    return jsonify(
+        success=True,
+        message=f"Restock request logged for '{item['name']}'. Stock reset to 50 units.",
+        item_id=item_id,
+        new_stock=50,
+    )
+
+
+# ── Live Orders & Home Delivery Management ─────────────────────────────────
+
+@bp.route("/admin/orders", methods=["GET"])
+@_require_admin
+def list_admin_orders():
+    """Return recent & active orders for the Admin Orders tab."""
+    status_filter = (request.args.get("status") or "").strip().lower()
+    order_type = (request.args.get("order_type") or "").strip().lower()
+
+    where_clauses = ["1=1"]
+    params: list = []
+    if status_filter and status_filter != "all":
+        where_clauses.append("LOWER(o.status) = %s")
+        params.append(status_filter)
+    if order_type and order_type != "all":
+        if order_type == "delivery":
+            where_clauses.append("(o.order_type = 'delivery' OR ct.table_number = 0)")
+        else:
+            where_clauses.append("(o.order_type != 'delivery' AND ct.table_number > 0)")
+
+    where_sql = " AND ".join(where_clauses)
+    rows = execute(
+        f"""
+        SELECT o.id, CONCAT('#', o.id) AS order_number, o.order_type, o.status, o.payment_status,
+               o.payment_method, o.total_amount, o.placed_at,
+               o.customer_name, o.customer_phone, o.delivery_address,
+               ct.table_number
+        FROM orders o
+        JOIN cafe_tables ct ON ct.id = o.table_id
+        WHERE {where_sql}
+        ORDER BY o.placed_at DESC
+        LIMIT 80
+        """,
+        tuple(params),
+    )
+
+    for r in rows:
+        r["total_amount"] = float(r["total_amount"] or 0)
+        r["placed_at"] = str(r["placed_at"])
+        r["table_label"] = "Home Delivery" if r["table_number"] == 0 or r["order_type"] == "delivery" else f"Table {r['table_number']}"
+        items = execute(
+            "SELECT item_name, quantity, line_total FROM order_items WHERE order_id = %s",
+            (r["id"],),
+        )
+        for it in items:
+            it["line_total"] = float(it["line_total"] or 0)
+        r["items"] = items
+
+    return jsonify(orders=rows)
+
+
+@bp.route("/admin/orders/<int:order_id>/status", methods=["PATCH"])
+@_require_admin
+@_verify_csrf
+def update_admin_order_status(order_id: int):
+    data = request.get_json(silent=True) or {}
+    new_status = (data.get("status") or "").strip().lower()
+    allowed = {"placed", "accepted", "preparing", "ready", "served", "completed", "cancelled"}
+    if new_status not in allowed:
+        return _error(f"Invalid status. Must be one of: {', '.join(sorted(allowed))}", "INVALID_STATUS")
+
+    order = execute_one("SELECT id, status FROM orders WHERE id = %s", (order_id,))
+    if not order:
+        return _error("Order not found", "NOT_FOUND", 404)
+
+    execute(
+        "UPDATE orders SET status = %s WHERE id = %s",
+        (new_status, order_id),
+        commit=True,
+    )
+    return jsonify(success=True, order_id=order_id, status=new_status)
+
 

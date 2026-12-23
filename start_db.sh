@@ -1,4 +1,5 @@
-
+#!/bin/bash
+# Start MySQL / MariaDB daemon for ChaiChowk
 DIR="$(cd "$(dirname "$0")" && pwd)"
 
 if lsof -i :3306 >/dev/null 2>&1; then

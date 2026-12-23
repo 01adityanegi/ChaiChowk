@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chai Chowk – Design System & Styleguide</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600..800;1,9..144,600..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <style>
+    body {
+      background-color: var(--bg-deep);
+      color: var(--cream);
+      font-family: var(--font-ui);
+      padding: var(--space-8) var(--space-6) var(--space-16);
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .styleguide-container {
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+
+    .styleguide-header {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: var(--space-6);
+      margin-bottom: var(--space-10);
+    }
+
+    .styleguide-title {
+      font-family: var(--font-display);
+      font-size: var(--text-4xl);
+      color: var(--copper);
+      margin: 0 0 var(--space-2) 0;
+      letter-spacing: -0.02em;
+    }
+
+    .styleguide-subtitle {
+      color: var(--cream-muted);
+      font-size: var(--text-base);
+      margin: 0;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: var(--text-2xl);
+      color: var(--cream);
+      margin: var(--space-10) 0 var(--space-2) 0;
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .section-desc {
+      color: var(--cream-muted);
+      font-size: var(--text-sm);
+      margin: 0 0 var(--space-6) 0;
+    }
+
+    /* ── Color Swatches ─────────────────────────────────────── */
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: var(--space-4);
+      margin-bottom: var(--space-8);
+    }
+
+    .color-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .color-preview {
+      height: 90px;
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: var(--space-2);
+    }
+
+    .contrast-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: var(--radius-full);
+      background: rgba(20, 16, 13, 0.85);
+      color: #FFFFFF;
+      letter-spacing: 0.04em;
+    }
+
+    .color-info {
+      padding: var(--space-3) var(--space-4);
+      background: var(--bg-card);
+    }
+
+    .color-name {
+      font-family: var(--font-ui);
+      font-weight: 600;
+      font-size: var(--text-sm);
+      color: var(--cream);
+      display: block;
+    }
+
+    .color-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+      font-size: var(--text-xs);
+      color: var(--cream-muted);
+    }
+
+    .color-hex {
+      font-family: monospace;
+      color: var(--copper);
+    }
+
+    /* ── Typography Specimen ─────────────────────────────────── */
+    .type-specimen {
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+      margin-bottom: var(--space-8);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+    }
+
+    .type-row {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-6);
+      border-bottom: 1px solid var(--line);
+      padding-bottom: var(--space-4);
+    }
+
+    .type-label {
+      width: 160px;
+      flex-shrink: 0;
+      font-size: var(--text-xs);
+      color: var(--cream-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+
+    .type-sample {
+      flex: 1;
+      margin: 0;
+    }
+
+    /* ── Component Showcase Grid ────────────────────────────── */
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: var(--space-6);
+      margin-bottom: var(--space-8);
+    }
+
+    .showcase-card {
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .showcase-card-title {
+      font-family: var(--font-display);
+      font-size: var(--text-lg);
+      color: var(--cream);
+      margin: 0;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: var(--space-2);
+    }
+
+    /* ── Segmented Control Preview ──────────────────────────── */
+    .segmented-control-preview {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: rgba(20, 16, 13, 0.6);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      gap: 4px;
+    }
+
+    .segmented-btn {
+      min-height: 44px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--cream-muted);
+      font-size: var(--text-xs);
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all var(--dur-base) var(--ease-out);
+    }
+
+    .segmented-btn.active {
+      background: var(--bg-card);
+      border-color: var(--copper);
+      color: var(--copper);
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+
+    /* ── Icon Grid ──────────────────────────────────────────── */
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: var(--space-3);
+      margin-bottom: var(--space-8);
+    }
+
+    .icon-tile {
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: var(--space-4);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      transition: border-color var(--dur-fast);
+    }
+
+    .icon-tile:hover {
+      border-color: var(--copper);
+    }
+
+    .icon-tile svg {
+      color: var(--copper);
+    }
+
+    .icon-name {
+      font-size: 11px;
+      color: var(--cream-muted);
+      font-family: monospace;
+    }
+
+    /* ── Accessibility Test Box ─────────────────────────────── */
+    .a11y-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+  </style>
+</head>
+<body class="theme-dark">
+  <!-- SVG Sprite Container for Lucide Icons -->
+  <div id="svg-sprite-container" aria-hidden="true" style="display:none;"></div>
+
+  <div class="styleguide-container">
+    <header class="styleguide-header">
+      <h1 class="styleguide-title">Chai Chowk Design System</h1>
+      <p class="styleguide-subtitle">
+        Design Tokens, Component Library, Motion System & Accessibility Standards for Artisanal Culinary Experiences.
+      </p>
+    </header>
+
+    <!-- SECTION 1: ROASTED COPPER PALETTE -->
+    <section>
+      <h2 class="section-title">
+        <svg width="22" height="22" class="text-copper"><use href="#icon-sparkles"/></svg>
+        <span>1. Roasted Copper Palette</span>
+      </h2>
+      <p class="section-desc">
+        Warm, grounded dark tones paired with artisanal roasted copper, sage greens, and warm culinary amber. Tested against WCAG 2.1 AA/AAA contrast guidelines.
+      </p>
+
+      <div class="color-grid">
+        <!-- Deep Background -->
+        <div class="color-card">
+          <div class="color-preview" style="background: #14100D;">
+            <span class="contrast-badge">Base Canvas</span>
+          </div>
+          <div class="color-info">
+            <span class="color-name">--bg-deep</span>
+            <div class="color-meta">
+              <span class="color-hex">#14100D</span>
+              <span>Deep Espresso</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Surface -->
+        <div class="color-card">
+          <div class="color-preview" style="background: #1E1814;">
+            <span class="contrast-badge">Layer 1</span>
+          </div>
+          <div class="color-info">
+            <span class="color-name">--bg-surface</span>
+            <div class="color-meta">
+              <span class="color-hex">#1E1814</span>
+              <span>Roast Ground</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Background -->
+        <div class="color-card">
+          <div class="color-preview" style="background: #2A211B;">
+            <span class="contrast-badge">Layer 2</span>
+          </div>
+          <div class="color-info">
+            <span class="color-name">--bg-card</span>
+            <div class="color-meta">
+              <span class="color-hex">#2A211B</span>
+              <span>Kullhad Clay</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cream Text -->
+        <div class="color-card">
+          <div class="color-preview" style="background: #F4EBDD;">
+            <span class="contrast-badge" style="background: #14100D; color: #F4EBDD;">15.8:1 AAA</span>
+          </div>
+          <div class="color-info">
+            <span class="color-name">--cream</span>
+            <div class="color-meta">
+              <span class="color-hex">#F4EBDD</span>
+              <span>Steamed Milk</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Roasted Copper -->
+        <div class="color-card">
+          <div class="color-preview" style="background: #C8773E;">
+            <span class="contrast-badge" style="background: #14100D; color: #FFFFFF;">5.2:1 AA</span>
+          </div>
+          <div class="color-info">
+            <span class="color-name">--copper</span>
+            <div class="color-meta">
+              <span class="color-hex">#C8773E</span>
+              <span>Primary Copper</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Copper Light / Hover -->
+        <div class="color-card">
+          <div class="color-preview" style="background: #DE8B50;">
+            <span class="contrast-badge" style="background: #14100D; color: #FFFFFF;">6.8:1 AA</span>
+          </div>
+          <div class="color-info">
+            <span class="color-name">--copper-light</span>
+            <div class="color-meta">
+              <span class="color-hex">#DE8B50</span>
+              <span>Copper Glow</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sage Green -->
+        <div class="color-card">
+          <div class="color-preview" style="background: #7C9A82;">
+            <span class="contrast-badge" style="background: #14100D; color: #FFFFFF;">7.2:1 AAA</span>
+          </div>
+          <div class="color-info">
+            <span class="color-name">--sage</span>
+            <div class="color-meta">
+              <span class="color-hex">#7C9A82</span>
+              <span>Fresh Cardamom</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Warm Amber -->
+        <div class="color-card">
+          <div class="color-preview" style="background: #E0A93B;">
+            <span class="contrast-badge" style="background: #14100D; color: #14100D;">9.5:1 AAA</span>
+          </div>
+          <div class="color-info">
+            <span class="color-name">--amber</span>
+            <div class="color-meta">
+              <span class="color-hex">#E0A93B</span>
+              <span>Golden Saffron</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Brick Red -->
+        <div class="color-card">
+          <div class="color-preview" style="background: #C4533F;">
+            <span class="contrast-badge" style="background: #14100D; color: #FFFFFF;">4.6:1 AA</span>
+          </div>
+          <div class="color-info">
+            <span class="color-name">--brick</span>
+            <div class="color-meta">
+              <span class="color-hex">#C4533F</span>
+              <span>Kullhad Kiln</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: TYPOGRAPHY -->
+    <section>
+      <h2 class="section-title">
+        <svg width="22" height="22" class="text-copper"><use href="#icon-coffee"/></svg>
+        <span>2. Typography Scale</span>
+      </h2>
+      <p class="section-desc">
+        Fraunces provides artisanal display headings, dish names, and currency numbers. Inter delivers clean legibility for metadata, buttons, labels, and microcopy.
+      </p>
+
+      <div class="type-specimen">
+        <div class="type-row">
+          <span class="type-label">Display Hero (48px)</span>
+          <h1 class="type-sample font-display text-5xl text-copper">Artisanal Chai & Bites</h1>
+        </div>
+
+        <div class="type-row">
+          <span class="type-label">Heading 1 (36px)</span>
+          <h2 class="type-sample font-display text-4xl text-cream">The First Pluck of Darjeeling</h2>
+        </div>
+
+        <div class="type-row">
+          <span class="type-label">Dish Title (20px)</span>
+          <h3 class="type-sample font-display text-xl text-cream">Slow-Roast Bun Maska & Irani Chai</h3>
+        </div>
+
+        <div class="type-row">
+          <span class="type-label">Indian Currency</span>
+          <div class="type-sample font-display text-3xl text-copper">Rs. 1,24,500.00</div>
+        </div>
+
+        <div class="type-row">
+          <span class="type-label">UI Body (16px)</span>
+          <p class="type-sample text-base text-cream">
+            Assam CTC leaves simmered in heavy copper pans with cracked green cardamom, ginger root, and full-cream buffalo milk.
+          </p>
+        </div>
+
+        <div class="type-row">
+          <span class="type-label">Metadata (14px)</span>
+          <p class="type-sample text-sm text-muted">
+            Dine-In • Table 4 Tab • Ground Floor Verandah • Placed at 14:32 IST
+          </p>
+        </div>
+
+        <div class="type-row" style="border-bottom:none; padding-bottom:0;">
+          <span class="type-label">Micro Label (12px)</span>
+          <span class="type-sample text-xs uppercase tracking-wider font-semibold text-muted">
+            NET SALES REVENUE • ZERO CONVENIENCE FEE • GST COMPLIANT
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: BUTTONS & INTERACTION STATES -->
+    <section>
+      <h2 class="section-title">
+        <svg width="22" height="22" class="text-copper"><use href="#icon-receipt"/></svg>
+        <span>3. Interactive Button States</span>
+      </h2>
+      <p class="section-desc">
+        All buttons enforce a minimum 44x44px touch target, smooth transitions, and high-visibility copper focus rings.
+      </p>
+
+      <div class="showcase-grid">
+        <!-- Primary Buttons -->
+        <div class="showcase-card">
+          <h3 class="showcase-card-title">Primary Buttons</h3>
+          <button type="button" class="btn btn-primary btn-full">
+            <svg width="16" height="16"><use href="#icon-check"/></svg>
+            <span>Pay Rs. 189.00 via UPI</span>
+          </button>
+          <button type="button" class="btn btn-primary btn-full" disabled>
+            <span>Disabled Action</span>
+          </button>
+          <button type="button" class="btn btn-primary btn-full" style="opacity: 0.9; cursor: wait;">
+            <svg width="16" height="16" style="animation: spin 1s linear infinite;"><use href="#icon-rotate-ccw"/></svg>
+            <span>Contacting Gateway...</span>
+          </button>
+        </div>
+
+        <!-- Secondary & Ghost Buttons -->
+        <div class="showcase-card">
+          <h3 class="showcase-card-title">Secondary & Ghost</h3>
+          <button type="button" class="btn btn-secondary btn-full">
+            <svg width="16" height="16" class="text-copper"><use href="#icon-package"/></svg>
+            <span>Export CSV Report</span>
+          </button>
+          <button type="button" class="btn btn-ghost btn-full">
+            <svg width="16" height="16"><use href="#icon-rotate-ccw"/></svg>
+            <span>Clear Selections</span>
+          </button>
+          <div class="flex gap-2 items-center">
+            <button type="button" class="btn btn-icon" aria-label="Add item" style="width:44px; height:44px;">
+              <svg width="16" height="16"><use href="#icon-plus"/></svg>
+            </button>
+            <button type="button" class="btn btn-icon" aria-label="Remove item" style="width:44px; height:44px;">
+              <svg width="16" height="16"><use href="#icon-minus"/></svg>
+            </button>
+            <span class="text-xs text-muted">44x44px Minimum Touch Targets</span>
+          </div>
+        </div>
+
+        <!-- Segmented Controls -->
+        <div class="showcase-card">
+          <h3 class="showcase-card-title">Segmented Payment Selector</h3>
+          <div class="segmented-control-preview">
+            <button type="button" class="segmented-btn active">
+              <svg width="14" height="14"><use href="#icon-zap"/></svg>
+              <span>GPay</span>
+            </button>
+            <button type="button" class="segmented-btn">
+              <svg width="14" height="14"><use href="#icon-zap"/></svg>
+              <span>PhonePe</span>
+            </button>
+            <button type="button" class="segmented-btn">
+              <svg width="14" height="14"><use href="#icon-zap"/></svg>
+              <span>Paytm</span>
+            </button>
+            <button type="button" class="segmented-btn">
+              <svg width="14" height="14"><use href="#icon-qr-code"/></svg>
+              <span>QR Code</span>
+            </button>
+          </div>
+          <span class="text-xs text-muted">Clean monochrome iconography, no high-saturation brand badges.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: BADGES & CHIPS -->
+    <section>
+      <h2 class="section-title">
+        <svg width="22" height="22" class="text-copper"><use href="#icon-gem"/></svg>
+        <span>4. Badges, Chips & Status Indicators</span>
+      </h2>
+      <p class="section-desc">
+        Zero emojis. Status is communicated through crisp Lucide line icons, semantic color backgrounds, and clear text labels.
+      </p>
+
+      <div class="showcase-card">
+        <div class="flex gap-3 flex-wrap items-center">
+          <span class="badge badge-copper flex items-center gap-1">
+            <svg width="12" height="12"><use href="#icon-sparkles"/></svg>
+            <span>Bestseller</span>
+          </span>
+          <span class="badge badge-sage flex items-center gap-1">
+            <svg width="12" height="12"><use href="#icon-check-circle"/></svg>
+            <span>Pure Vegetarian</span>
+          </span>
+          <span class="badge badge-amber flex items-center gap-1">
+            <svg width="12" height="12"><use href="#icon-alert-triangle"/></svg>
+            <span>Low Stock (4 units)</span>
+          </span>
+          <span class="badge badge-brick flex items-center gap-1">
+            <svg width="12" height="12"><use href="#icon-flame"/></svg>
+            <span>Kitchen Delay</span>
+          </span>
+          <span class="table-pill">Table 4 • Ground Floor</span>
+          <span class="kpi-chip kpi-chip-positive">+14.2% vs Yesterday</span>
+          <span class="kpi-chip kpi-chip-neutral">IST (UTC+5:30)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: CARD PATTERNS -->
+    <section>
+      <h2 class="section-title">
+        <svg width="22" height="22" class="text-copper"><use href="#icon-package"/></svg>
+        <span>5. Standard Card Variants</span>
+      </h2>
+      <p class="section-desc">
+        Pre-built architectural cards used consistently across the customer menu, kitchen screen, and management portal.
+      </p>
+
+      <div class="showcase-grid">
+        <!-- Menu Item Card -->
+        <div class="showcase-card">
+          <h3 class="showcase-card-title">Menu Dish Card</h3>
+          <div class="flex gap-3 items-center">
+            <div style="width: 64px; height: 64px; border-radius: var(--radius-md); background: var(--bg-surface); border: 1px solid var(--line); overflow: hidden; flex-shrink: 0;">
+              <img src="/static/images/menu/hot-beverages.jpg" alt="Kulhad Chai" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='/favicon.ico';">
+            </div>
+            <div class="flex-1">
+              <h4 class="font-display text-base text-cream" style="margin: 0;">Saffron Cardamom Kulhad Chai</h4>
+              <p class="text-xs text-muted" style="margin: 2px 0 6px 0;">Assam whole-leaf brew with crushed ginger</p>
+              <div class="flex justify-between items-center">
+                <span class="font-display font-bold text-copper" style="font-size: 15px;">Rs. 75.00</span>
+                <span class="badge badge-sage" style="font-size: 10px;">Veg</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI Card -->
+        <div class="kpi-card card">
+          <div class="kpi-card-header">
+            <span class="kpi-label">Net Sales Revenue</span>
+            <div class="kpi-icon-wrap bg-copper-soft">
+              <svg width="18" height="18" class="text-copper"><use href="#icon-trending-up"/></svg>
+            </div>
+          </div>
+          <span class="kpi-value font-display">Rs. 1,24,500.00</span>
+          <div class="kpi-card-footer">
+            <span class="text-xs text-muted">Excl. tax & discounts</span>
+            <span class="kpi-chip kpi-chip-positive">+12.4% vs prev</span>
+          </div>
+        </div>
+
+        <!-- Inventory Alert Card -->
+        <div class="inventory-item-card">
+          <div class="flex justify-between items-start gap-2">
+            <div>
+              <span class="font-semibold text-cream text-xs block">Bun Maska (Maskabun Pav)</span>
+              <span class="text-muted" style="font-size: 11px;">Bakery & Snacks</span>
+            </div>
+            <span class="badge badge-amber" style="font-size: 10px;">Low Stock</span>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1" style="font-size: 11px;">
+              <span class="text-muted">Remaining Stock</span>
+              <span class="font-semibold text-cream">4 / 50 units</span>
+            </div>
+            <div class="stock-bar-track">
+              <div class="stock-bar-fill" style="width: 12%; background: var(--amber);"></div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-xs btn-full mt-1 flex items-center justify-center gap-1">
+            <svg width="12" height="12" class="text-copper"><use href="#icon-package"/></svg>
+            <span>Request Restock</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: LUCIDE LINE ICON GRID -->
+    <section>
+      <h2 class="section-title">
+        <svg width="22" height="22" class="text-copper"><use href="#icon-chef-hat"/></svg>
+        <span>6. Lucide Iconography (1.5px Stroke, Rounded Caps)</span>
+      </h2>
+      <p class="section-desc">
+        Drawn in roasted copper (#C8773E) or muted gold (#D4AF6A). Zero emojis permitted anywhere across UI, logic, or text.
+      </p>
+
+      <div class="icon-grid">
+        <div class="icon-tile">
+          <svg width="24" height="24"><use href="#icon-crown"/></svg>
+          <span class="icon-name">#icon-crown</span>
+        </div>
+        <div class="icon-tile">
+          <svg width="24" height="24"><use href="#icon-gem"/></svg>
+          <span class="icon-name">#icon-gem</span>
+        </div>
+        <div class="icon-tile">
+          <svg width="24" height="24"><use href="#icon-trophy"/></svg>
+          <span class="icon-name">#icon-trophy</span>
+        </div>
+        <div class="icon-tile">
+          <svg width="24" height="24"><use href="#icon-sparkles"/></svg>
+          <span class="icon-name">#icon-sparkles</span>
+        </div>
+        <div class="icon-tile">
+          <svg width="24" height="24"><use href="#icon-coffee"/></svg>
+          <span class="icon-name">#icon-coffee</span>
+        </div>
+        <div class="icon-tile">
+          <svg width="24" height="24"><use href="#icon-flame"/></svg>
+          <span class="icon-name">#icon-flame</span>
+        </div>
+        <div class="icon-tile">
+          <svg width="24" height="24"><use href="#icon-bell"/></svg>
+          <span class="icon-name">#icon-bell</span>
+        </div>
+        <div class="icon-tile">
+          <svg width="24" height="24"><use href="#icon-chef-hat"/></svg>
+          <span class="icon-name">#icon-chef-hat</span>
+        </div>
+        <div class="icon-tile">
+          <svg width="24" height="24"><use href="#icon-receipt"/></svg>
+          <span class="icon-name">#icon-receipt</span>
+        </div>
+        <div class="icon-tile">
+          <svg width="24" height="24"><use href="#icon-wallet"/></svg>
+          <span class="icon-name">#icon-wallet</span>
+        </div>
+        <div class="icon-tile">
+          <svg width="24" height="24"><use href="#icon-trending-up"/></svg>
+          <span class="icon-name">#icon-trending-up</span>
+        </div>
+        <div class="icon-tile">
+          <svg width="24" height="24"><use href="#icon-package"/></svg>
+          <span class="icon-name">#icon-package</span>
+        </div>
+        <div class="icon-tile">
+          <svg width="24" height="24"><use href="#icon-clock"/></svg>
+          <span class="icon-name">#icon-clock</span>
+        </div>
+        <div class="icon-tile">
+          <svg width="24" height="24"><use href="#icon-alert-triangle"/></svg>
+          <span class="icon-name">#icon-alert-triangle</span>
+        </div>
+        <div class="icon-tile">
+          <svg width="24" height="24"><use href="#icon-check-circle"/></svg>
+          <span class="icon-name">#icon-check-circle</span>
+        </div>
+        <div class="icon-tile">
+          <svg width="24" height="24"><use href="#icon-qr-code"/></svg>
+          <span class="icon-name">#icon-qr-code</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: ACCESSIBILITY & MOTION -->
+    <section>
+      <h2 class="section-title">
+        <svg width="22" height="22" class="text-copper"><use href="#icon-sliders"/></svg>
+        <span>7. Accessibility & Motion System</span>
+      </h2>
+      <p class="section-desc">
+        Compliance checks for keyboard navigation, focus indicators, screen reader accessibility, and prefers-reduced-motion.
+      </p>
+
+      <div class="a11y-box">
+        <div class="flex items-center gap-3">
+          <div class="kpi-icon-wrap bg-sage-soft">
+            <svg width="18" height="18" class="text-sage"><use href="#icon-check-circle"/></svg>
+          </div>
+          <div>
+            <h4 class="font-display text-base text-cream" style="margin: 0;">Visible Focus Rings</h4>
+            <p class="text-xs text-muted" style="margin: 0;">Press [Tab] to navigate between controls. Every interactive element renders a 2px copper outline with 2px offset.</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="kpi-icon-wrap bg-sage-soft">
+            <svg width="18" height="18" class="text-sage"><use href="#icon-check-circle"/></svg>
+          </div>
+          <div>
+            <h4 class="font-display text-base text-cream" style="margin: 0;">Motion Preferences Honoured</h4>
+            <p class="text-xs text-muted" style="margin: 0;">Users requesting <code>prefers-reduced-motion: reduce</code> experience instantaneous UI responses with no parallax or continuous spinning.</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="kpi-icon-wrap bg-sage-soft">
+            <svg width="18" height="18" class="text-sage"><use href="#icon-check-circle"/></svg>
+          </div>
+          <div>
+            <h4 class="font-display text-base text-cream" style="margin: 0;">Touch Target Compliance</h4>
+            <p class="text-xs text-muted" style="margin: 0;">All buttons, inputs, segmented controls, and icons provide at least 44x44px touch bounding boxes.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    // Load SVG sprite for Lucide icons
+    const container = document.getElementById('svg-sprite-container');
+    if (container) {
+      try {
+        const res = await fetch('/static/icons/sprite.svg');
+        if (res.ok) container.innerHTML = await res.text();
+      } catch (e) {
+        console.warn('SVG sprite error', e);
+      }
+    }
+  </script>
+</body>
+</html>

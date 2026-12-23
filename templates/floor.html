@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ChaiChowk – Staff Floor & Table View</title>
+  <title>Chai Chowk – Staff Floor & Table View</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600..800;1,9..144,600..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -33,23 +33,56 @@
       flex-wrap: wrap;
       gap: 1rem;
     }
-    .floor-legend {
+    .floor-toolbar {
       display: flex;
-      gap: var(--space-4, 1rem);
+      justify-content: space-between;
+      align-items: center;
       flex-wrap: wrap;
-      margin-bottom: var(--space-6, 1.5rem);
-      padding: var(--space-3, 0.75rem) var(--space-4, 1rem);
-      background: var(--bg-surface, #1B1511);
-      border: 1px solid var(--line, rgba(248, 241, 231, 0.1));
-      border-radius: var(--radius-lg, 14px);
+      gap: 12px;
+      margin-bottom: var(--space-5, 1.25rem);
     }
-    .legend-item {
+    .floor-filter-pills {
       display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .floor-filter-pill {
+      display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: var(--text-xs, 0.75rem);
-      font-weight: 500;
+      padding: 8px 14px;
+      min-height: 40px;
+      border-radius: 9999px;
+      background: var(--bg-surface, #1B1511);
+      border: 1px solid var(--line, rgba(248, 241, 231, 0.12));
       color: var(--cream-muted, #BDB0A0);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 160ms ease;
+    }
+    .floor-filter-pill:hover {
+      border-color: rgba(200, 119, 62, 0.45);
+      color: var(--cream, #F8F1E7);
+    }
+    .floor-filter-pill.active {
+      background: var(--copper, #C8773E);
+      border-color: var(--copper, #C8773E);
+      color: #FFFFFF;
+    }
+    .floor-search-input {
+      min-width: 210px;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 9999px;
+      background: var(--bg-surface, #1B1511);
+      border: 1px solid var(--line, rgba(248, 241, 231, 0.14));
+      color: var(--cream, #F8F1E7);
+      font-size: 13px;
+    }
+    .floor-search-input:focus {
+      outline: none;
+      border-color: var(--copper, #C8773E);
     }
     .legend-dot {
       width: 10px;
@@ -175,7 +208,7 @@
     <header class="floor-header">
       <div>
         <h1 class="font-display text-2xl text-copper flex items-center gap-2">
-          <svg width="24" height="24" aria-hidden="true"><use href="#icon-layout-grid"/></svg>
+          <svg width="24" height="24" aria-hidden="true"><use href="#icon-coffee"/></svg>
           <span>Staff Floor Map</span>
         </h1>
         <p class="text-xs text-muted">Real-time table occupancy, sitting transfers, and cleaning status.</p>
@@ -186,17 +219,40 @@
           <span>Kitchen Screen</span>
         </a>
         <a href="/admin" class="btn btn-secondary btn-sm flex items-center gap-1">
-          <svg width="14" height="14"><use href="#icon-settings"/></svg>
+          <svg width="14" height="14"><use href="#icon-sliders"/></svg>
           <span>Admin Portal</span>
         </a>
       </div>
     </header>
 
-    <div class="floor-legend">
-      <div class="legend-item"><span class="legend-dot available"></span><span>Available (Sage)</span></div>
-      <div class="legend-item"><span class="legend-dot occupied"></span><span>Occupied (Copper)</span></div>
-      <div class="legend-item"><span class="legend-dot cleaning"></span><span>Needs Cleaning (Amber)</span></div>
-      <div class="legend-item"><span class="legend-dot help"></span><span>Needs Assistance (Brick)</span></div>
+    <div class="floor-toolbar">
+      <div class="floor-filter-pills" id="floor-filter-pills" role="tablist">
+        <button type="button" class="floor-filter-pill active" data-filter="all">
+          <span>All</span>
+          <span id="floor-cnt-all">0</span>
+        </button>
+        <button type="button" class="floor-filter-pill" data-filter="available">
+          <span class="legend-dot available"></span>
+          <span>Available</span>
+          <span id="floor-cnt-available">0</span>
+        </button>
+        <button type="button" class="floor-filter-pill" data-filter="occupied">
+          <span class="legend-dot occupied"></span>
+          <span>Occupied</span>
+          <span id="floor-cnt-occupied">0</span>
+        </button>
+        <button type="button" class="floor-filter-pill" data-filter="cleaning">
+          <span class="legend-dot cleaning"></span>
+          <span>Needs Clean</span>
+          <span id="floor-cnt-cleaning">0</span>
+        </button>
+        <button type="button" class="floor-filter-pill" data-filter="help">
+          <span class="legend-dot help"></span>
+          <span>Help</span>
+          <span id="floor-cnt-help">0</span>
+        </button>
+      </div>
+      <input type="search" id="floor-search-input" class="floor-search-input" placeholder="Search table or Home Delivery..." aria-label="Search tables">
     </div>
 
     <div class="floor-grid" id="floor-grid-container">
@@ -236,6 +292,22 @@
 
     let currentTables = [];
     let movingSessionId = null;
+    let activeFilter = 'all';
+    let searchTerm = '';
+
+    document.querySelectorAll('#floor-filter-pills .floor-filter-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.getAttribute('data-filter') || 'all';
+        document.querySelectorAll('#floor-filter-pills .floor-filter-pill').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderFloor(currentTables);
+      });
+    });
+
+    document.getElementById('floor-search-input')?.addEventListener('input', (e) => {
+      searchTerm = (e.target.value || '').trim().toLowerCase();
+      renderFloor(currentTables);
+    });
 
     async function initSprite() {
       try {
@@ -260,7 +332,37 @@
       const container = document.getElementById('floor-grid-container');
       if (!container) return;
 
-      container.innerHTML = tables.map((t) => {
+      const classify = (t) => {
+        if (t.open_service_requests > 0) return 'help';
+        if (t.status === 'occupied') return 'occupied';
+        if (t.status === 'needs_cleaning') return 'cleaning';
+        return 'available';
+      };
+
+      // Update live counts
+      const counts = { all: tables.length, available: 0, occupied: 0, cleaning: 0, help: 0 };
+      tables.forEach((t) => { counts[classify(t)]++; });
+      Object.entries(counts).forEach(([k, v]) => {
+        const el = document.getElementById(`floor-cnt-${k}`);
+        if (el) el.textContent = v;
+      });
+
+      const filtered = tables.filter((t) => {
+        const st = classify(t);
+        if (activeFilter !== 'all' && st !== activeFilter) return false;
+        if (searchTerm) {
+          const title = (t.table_number === 0 ? 'home delivery' : `table ${t.table_number} ${t.label || ''}`).toLowerCase();
+          if (!title.includes(searchTerm)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-sm text-muted py-8 text-center" style="grid-column: 1 / -1;">No tables match the current filter.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((t) => {
         let statusClass = 'available';
         let badgeLabel = 'Available';
 
@@ -301,26 +403,26 @@
                 </div>
                 <div class="metric-row">
                   <span>Total Amount:</span>
-                  <span class="metric-val">Rs. ${(t.session_total || 0).toFixed(2)}</span>
+                  <span class="metric-val">₹${(t.session_total || 0).toFixed(0)}</span>
                 </div>
               </div>
             </div>
 
             <div class="card-actions">
               ${isOccupied ? `
-                <button type="button" class="btn btn-secondary btn-xs flex-1 btn-free-table" data-table="${t.table_number}">
-                  <svg width="12" height="12"><use href="#icon-x-circle"/></svg>
+                <button type="button" class="btn btn-secondary btn-sm flex-1 btn-free-table" style="min-height:44px;" data-table="${t.table_number}">
+                  <svg width="14" height="14"><use href="#icon-x"/></svg>
                   <span>Free Table</span>
                 </button>
-                <button type="button" class="btn btn-secondary btn-xs flex-1 btn-move-table" data-session="${t.session_id}" data-table="${t.table_number}">
-                  <svg width="12" height="12"><use href="#icon-rotate-cw"/></svg>
+                <button type="button" class="btn btn-secondary btn-sm flex-1 btn-move-table" style="min-height:44px;" data-session="${t.session_id}" data-table="${t.table_number}">
+                  <svg width="14" height="14"><use href="#icon-rotate-ccw"/></svg>
                   <span>Move</span>
                 </button>
               ` : ''}
 
               ${needsCleaning ? `
-                <button type="button" class="btn btn-primary btn-xs btn-full btn-clean-table" data-table="${t.table_number}">
-                  <svg width="12" height="12"><use href="#icon-check"/></svg>
+                <button type="button" class="btn btn-primary btn-sm btn-full btn-clean-table" style="min-height:44px;" data-table="${t.table_number}">
+                  <svg width="14" height="14"><use href="#icon-check"/></svg>
                   <span>Mark Clean & Available</span>
                 </button>
               ` : ''}

@@ -215,6 +215,28 @@ def table_orders(table_num: int):
     return jsonify(orders=result)
 
 
+@bp.route("/orders/latest-status")
+def latest_order_status():
+    """Return the latest order's payment and preparation status for QR polling."""
+    session_data, err = validate_session()
+    if err:
+        return jsonify(payment_status="pending", status="pending"), 200
+
+    order = execute_one(
+        "SELECT * FROM orders WHERE session_id = %s ORDER BY id DESC LIMIT 1",
+        (session_data["id"],),
+    )
+    if not order:
+        return jsonify(payment_status="pending", status="pending"), 200
+
+    order = _serialize_order(order)
+    return jsonify(
+        payment_status=order.get("payment_status", "pending"),
+        status=order.get("status", "pending"),
+        order=order,
+    )
+
+
 @bp.route("/table/<int:table_num>/history")
 def table_history(table_num: int):
     """Return order history strictly for caller's active session."""

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ChaiChowk – Kitchen Display System</title>
+  <title>Chai Chowk – Kitchen Display System</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600..800;1,9..144,600..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -32,34 +32,46 @@
     <!-- KDS Header -->
     <header class="kds-header">
       <div class="kds-brand">
-        <span class="kds-title">ChaiChowk KDS</span>
-        <span id="kds-live-clock" class="kds-clock">00:00:00</span>
+        <div class="kds-brand-dot" aria-hidden="true"></div>
+        <div>
+          <span class="kds-title">Chai Chowk KDS</span>
+          <span id="kds-live-clock" class="kds-clock">00:00:00</span>
+        </div>
       </div>
 
       <div class="kds-actions">
-        <!-- Audio Enable Button -->
-        <button id="kds-audio-btn" class="btn btn-secondary btn-sm" aria-label="Toggle kitchen chime sound">
+        <!-- Audio Enable / Test Button -->
+        <button id="kds-audio-btn" class="btn btn-secondary btn-sm kds-audio-pill" aria-label="Toggle kitchen chime sound">
           <svg width="16" height="16" aria-hidden="true"><use href="#icon-bell"/></svg>
-          <span id="kds-audio-label">Enable Chime</span>
+          <span id="kds-audio-label">Sound ON</span>
         </button>
+
+        <button id="kds-test-sound-btn" class="btn btn-ghost btn-sm" title="Test kitchen bell sound">
+          <span>Test Bell</span>
+        </button>
+
+        <a href="/staff/floor" class="btn btn-secondary btn-sm">
+          <svg width="15" height="15" aria-hidden="true"><use href="#icon-coffee"/></svg>
+          <span class="hide-xs">Floor Map</span>
+        </a>
 
         <!-- Out of stock manager button -->
         <button id="kds-stock-btn" class="btn btn-secondary btn-sm">
           <svg width="16" height="16" aria-hidden="true"><use href="#icon-package"/></svg>
-          <span>Stock Toggles</span>
+          <span class="hide-xs">Stock</span>
         </button>
 
         <!-- Service requests panel button -->
         <button id="kds-alerts-btn" class="btn btn-secondary btn-sm">
           <svg width="16" height="16" aria-hidden="true"><use href="#icon-bell"/></svg>
           <span id="kds-alerts-badge" class="badge badge-brick" hidden>0</span>
-          <span>Alerts</span>
+          <span class="hide-xs">Alerts</span>
         </button>
 
         <!-- History button -->
         <button id="kds-history-btn" class="btn btn-secondary btn-sm">
           <svg width="16" height="16" aria-hidden="true"><use href="#icon-rotate-ccw"/></svg>
-          <span>History (Undo)</span>
+          <span class="hide-xs">History</span>
         </button>
 
         <!-- Lock button -->
@@ -68,6 +80,29 @@
         </button>
       </div>
     </header>
+
+    <!-- Mobile Audio & Notification Unlock Banner -->
+    <div id="kds-sound-banner" class="kds-sound-banner" hidden>
+      <div class="flex items-center gap-2">
+        <svg width="18" height="18" class="text-amber"><use href="#icon-bell"/></svg>
+        <span class="text-xs font-medium">Tap to activate mobile sound &amp; push notifications for new orders</span>
+      </div>
+      <button type="button" id="kds-activate-sound-btn" class="btn btn-primary btn-xs">Activate Alerts</button>
+    </div>
+
+    <!-- Live New Order Flash Banner -->
+    <div id="kds-new-order-banner" class="kds-new-order-banner" hidden>
+      <svg width="18" height="18"><use href="#icon-bell"/></svg>
+      <span id="kds-new-order-text">New order received!</span>
+    </div>
+
+    <!-- Mobile Lane Switcher -->
+    <div class="kds-mobile-tabs" id="kds-mobile-tabs" role="tablist">
+      <button type="button" class="kds-tab-btn active" data-lane="all">All (<span id="tab-count-all">0</span>)</button>
+      <button type="button" class="kds-tab-btn" data-lane="pending">Pending (<span id="tab-count-pending">0</span>)</button>
+      <button type="button" class="kds-tab-btn" data-lane="preparing">Cooking (<span id="tab-count-preparing">0</span>)</button>
+      <button type="button" class="kds-tab-btn" data-lane="ready">Ready (<span id="tab-count-ready">0</span>)</button>
+    </div>
 
     <!-- Main Lanes Board (Pending, Preparing, Ready) -->
     <main class="kds-lanes-board">
