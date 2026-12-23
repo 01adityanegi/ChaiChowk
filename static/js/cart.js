@@ -779,7 +779,7 @@ class CartApp {
   }
 
   async syncCart() {
-    if (!this.tableNumber) return;
+    if (this.tableNumber === null || this.tableNumber === undefined) return;
     const sessionToken = getSessionToken(this.tableNumber);
     if (!sessionToken) return;
 

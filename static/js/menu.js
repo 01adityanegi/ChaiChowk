@@ -57,14 +57,14 @@ class MenuApp {
       sessionStorage.setItem('cc_last_table_seen', this.tableNumber.toString());
     }
 
-    // 2. Enforce Scan-QR-First Gate: require scanning a table QR when no table is set
+    // 2. User at Home vs At Cafe Table
+    // If NO table in URL / storage -> Open menu in Home Delivery Mode by default;
+    // when the user scans a table QR (?table=N or /N), switch to that table number.
     if (this.tableNumber === null) {
-      this.updateHeaderBadge();
-      this.setupTableSwitcher();
-      await this.renderScanGate();
-      return;
-    }
-    if (this.tableNumber === 0) {
+      this.tableNumber = 0;
+      this.isDelivery = true;
+      setTableNumber(0);
+    } else if (this.tableNumber === 0) {
       this.isDelivery = true;
     }
 
