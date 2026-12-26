@@ -102,6 +102,8 @@ def advance_order_status(order_id: int):
     is_delivery = order.get("order_type") == "delivery"
     if is_delivery and current_status == "ready":
         next_status = "out_for_delivery"
+    elif is_delivery and current_status == "out_for_delivery":
+        next_status = "delivered"
     else:
         next_status = VALID_TRANSITIONS.get(current_status)
     if not next_status:
@@ -114,6 +116,7 @@ def advance_order_status(order_id: int):
         "preparing":        "prepared_at",
         "ready":            "ready_at",
         "out_for_delivery": "ready_at",
+        "delivered":        "delivered_at",
         "served":           "served_at",
     }
     ts_col = timestamp_col_map.get(next_status, "served_at")
@@ -123,6 +126,16 @@ def advance_order_status(order_id: int):
         (next_status, order_id),
         commit=True,
     )
+    if is_delivery and next_status == "out_for_delivery":
+        from services import delivery_service
+        delivery_service.ensure_default_riders()
+        current_order = execute_one("SELECT rider_id FROM orders WHERE id = %s", (order_id,))
+        if current_order and not current_order.get("rider_id"):
+            rider = execute_one(
+                "SELECT id FROM riders WHERE is_approved = 1 ORDER BY status = 'online' DESC, id ASC LIMIT 1"
+            )
+            if rider:
+                delivery_service.assign_rider_to_order(order_id, rider["id"], dispatch_now=False)
     updated = execute_one("SELECT * FROM orders WHERE id = %s", (order_id,))
     return jsonify(order=_serialize_order(updated))
 

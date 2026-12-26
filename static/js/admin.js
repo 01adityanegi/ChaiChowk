@@ -1115,8 +1115,12 @@ class AdminApp {
     const statusVal = document.getElementById('admin-orders-status-filter')?.value || 'all';
 
     try {
-      const res = await api.get(`/api/admin/orders?order_type=${typeVal}&status=${statusVal}`);
+      const [res, ridersRes] = await Promise.all([
+        api.get(`/api/admin/orders?order_type=${typeVal}&status=${statusVal}`),
+        api.get('/api/admin/riders').catch(() => ({ riders: [] })),
+      ]);
       const orders = res.orders || [];
+      const riders = ridersRes.riders || [];
       if (orders.length === 0) {
         tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-6">No matching orders found.</td></tr>';
         return;
@@ -1125,13 +1129,22 @@ class AdminApp {
       tbody.innerHTML = orders.map((o) => {
         const isDelivery = o.table_number === 0 || o.order_type === 'delivery';
         const itemsText = (o.items || []).map((i) => `${i.quantity}× ${i.item_name}`).join(', ');
-        const statusCls = o.status === 'served' || o.status === 'completed'
+        const statusCls = o.status === 'served' || o.status === 'completed' || o.status === 'delivered'
           ? 'badge-sage'
           : o.status === 'cancelled'
             ? 'badge-brick'
-            : o.status === 'preparing' || o.status === 'ready'
+            : o.status === 'preparing' || o.status === 'ready' || o.status === 'out_for_delivery'
               ? 'badge-amber'
               : 'badge-copper';
+
+        const riderControl = isDelivery ? `
+          <div class="mt-1 flex items-center gap-1">
+            <select class="form-select text-xs admin-rider-select" data-order-id="${o.id}" style="min-height: 28px; width: auto;">
+              <option value="">Assign Rider...</option>
+              ${riders.map((r) => `<option value="${r.id}" ${Number(o.rider_id) === Number(r.id) ? 'selected' : ''}>${r.name} (${r.status})</option>`).join('')}
+            </select>
+          </div>
+        ` : '';
 
         return `
           <tr>
@@ -1142,6 +1155,7 @@ class AdminApp {
             <td>
               <span class="badge ${isDelivery ? 'badge-copper' : 'badge-sage'}">${o.table_label}</span>
               ${o.customer_name ? `<span class="text-xs text-muted block mt-1">${o.customer_name}</span>` : ''}
+              ${o.rider_name ? `<span class="text-xs text-copper block">Rider: ${o.rider_name}</span>` : ''}
             </td>
             <td class="text-xs text-muted" style="max-width: 240px;">${itemsText || '--'}</td>
             <td class="font-semibold text-cream">₹${Math.round(o.total_amount)}</td>
@@ -1152,14 +1166,32 @@ class AdminApp {
             <td><span class="badge ${statusCls} uppercase">${o.status}</span></td>
             <td>
               <select class="form-select text-xs admin-order-status-select" data-order-id="${o.id}" style="min-height: 32px; width: auto;">
-                ${['placed', 'accepted', 'preparing', 'ready', 'served', 'completed', 'cancelled'].map((st) =>
+                ${['pending', 'preparing', 'ready', 'out_for_delivery', 'delivered', 'served', 'completed', 'cancelled'].map((st) =>
                   `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`
                 ).join('')}
               </select>
+              ${riderControl}
             </td>
           </tr>
         `;
       }).join('');
+
+      tbody.querySelectorAll('.admin-rider-select').forEach((sel) => {
+        sel.addEventListener('change', async () => {
+          const id = sel.getAttribute('data-order-id');
+          if (!sel.value) return;
+          try {
+            await api.post(`/api/admin/orders/${id}/assign-rider`, {
+              rider_id: Number(sel.value),
+              dispatch_now: true,
+            });
+            showToast(`Rider assigned & Order #${id} dispatched`, { type: 'success' });
+            this.loadOrdersData();
+          } catch (err) {
+            showToast(err.message || 'Could not assign rider', { type: 'error' });
+          }
+        });
+      });
 
       tbody.querySelectorAll('.admin-order-status-select').forEach((sel) => {
         sel.addEventListener('change', async () => {

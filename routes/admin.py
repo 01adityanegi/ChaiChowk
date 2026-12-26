@@ -612,9 +612,11 @@ def list_admin_orders():
         SELECT o.id, CONCAT('#', o.id) AS order_number, o.order_type, o.status, o.payment_status,
                o.payment_method, o.total_amount, o.placed_at,
                o.customer_name, o.customer_phone, o.delivery_address,
+               o.rider_id, r.name AS rider_name, r.phone AS rider_phone,
                ct.table_number
         FROM orders o
         JOIN cafe_tables ct ON ct.id = o.table_id
+        LEFT JOIN riders r ON r.id = o.rider_id
         WHERE {where_sql}
         ORDER BY o.placed_at DESC
         LIMIT 80
@@ -643,7 +645,10 @@ def list_admin_orders():
 def update_admin_order_status(order_id: int):
     data = request.get_json(silent=True) or {}
     new_status = (data.get("status") or "").strip().lower()
-    allowed = {"placed", "accepted", "preparing", "ready", "served", "completed", "cancelled"}
+    allowed = {
+        "placed", "accepted", "preparing", "ready",
+        "out_for_delivery", "delivered", "served", "completed", "cancelled",
+    }
     if new_status not in allowed:
         return _error(f"Invalid status. Must be one of: {', '.join(sorted(allowed))}", "INVALID_STATUS")
 
@@ -651,11 +656,18 @@ def update_admin_order_status(order_id: int):
     if not order:
         return _error("Order not found", "NOT_FOUND", 404)
 
-    execute(
-        "UPDATE orders SET status = %s WHERE id = %s",
-        (new_status, order_id),
-        commit=True,
-    )
+    if new_status == "delivered":
+        execute(
+            "UPDATE orders SET status = %s, delivered_at = NOW() WHERE id = %s",
+            (new_status, order_id),
+            commit=True,
+        )
+    else:
+        execute(
+            "UPDATE orders SET status = %s WHERE id = %s",
+            (new_status, order_id),
+            commit=True,
+        )
     return jsonify(success=True, order_id=order_id, status=new_status)
 
 

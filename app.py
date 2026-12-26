@@ -89,6 +89,7 @@ def create_app(cfg=None) -> Flask:
     from routes.arena   import bp as arena_bp
     from routes.kitchen import bp as kitchen_bp
     from routes.admin   import bp as admin_bp
+    from routes.delivery import bp as delivery_bp
 
     app.register_blueprint(auth_bp) # /api/v1/auth
     app.register_blueprint(menu_bp,    url_prefix="/api")
@@ -99,6 +100,7 @@ def create_app(cfg=None) -> Flask:
     app.register_blueprint(arena_bp,   url_prefix="/api")
     app.register_blueprint(kitchen_bp, url_prefix="/api")
     app.register_blueprint(admin_bp,   url_prefix="/api")
+    app.register_blueprint(delivery_bp, url_prefix="/api")
 
     # ── Health check ──────────────────────────────────────────────────────────
     @app.route("/api/health")
@@ -145,6 +147,10 @@ def create_app(cfg=None) -> Flask:
     @app.route("/staff/floor")
     def floor_page():
         return render_template("floor.html")
+
+    @app.route("/rider")
+    def rider_page():
+        return render_template("rider.html")
 
     @app.route("/qr")
     def qr_page():

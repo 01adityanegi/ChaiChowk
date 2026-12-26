@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChaiChowk — Rider & Delivery Console</title>
+  <link rel="stylesheet" href="/static/css/tokens.css" />
+  <link rel="stylesheet" href="/static/css/base.css" />
+  <style>
+    body { background: var(--espresso, #140E0B); color: var(--cream, #F5E6D3); min-height: 100vh; }
+    .rider-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .rider-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; padding: 24px; max-width: 1200px; margin: 0 auto; }
+    .rider-order-card { background: rgba(28, 20, 16, 0.9); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+    .pin-gate { max-width: 380px; margin: 80px auto; padding: 28px; background: rgba(28, 20, 16, 0.95); border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; text-align: center; }
+  </style>
+</head>
+<body>
+  <header class="rider-header">
+    <div>
+      <h1 class="font-display text-xl text-cream">ChaiChowk Rider Console</h1>
+      <p class="text-xs text-muted">Live Delivery Dispatch, GPS Updates & Handover Verification</p>
+    </div>
+    <div class="flex gap-2">
+      <a href="/kitchen" class="btn btn-secondary btn-sm">Kitchen</a>
+      <a href="/admin" class="btn btn-secondary btn-sm">Admin</a>
+    </div>
+  </header>
+
+  <main id="rider-pin-gate" class="pin-gate">
+    <h2 class="font-display text-lg mb-2">Staff / Rider PIN</h2>
+    <p class="text-xs text-muted mb-4">Enter your Kitchen/Staff PIN to access active deliveries.</p>
+    <input id="rider-pin-input" type="password" inputmode="numeric" maxlength="8" class="form-input text-center font-mono text-lg mb-3" placeholder="••••" />
+    <button id="rider-pin-submit" class="btn btn-primary btn-full">Unlock Console</button>
+  </main>
+
+  <section id="rider-console" hidden>
+    <div id="rider-orders-grid" class="rider-grid"></div>
+  </section>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <script type="module" src="/static/js/rider.js"></script>
+</body>
+</html>

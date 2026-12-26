@@ -47,6 +47,19 @@ class TrackerApp {
     this.trackerItemsList = document.getElementById('tracker-items-list');
     this.trackerBillBtn = document.getElementById('tracker-bill-btn');
 
+    // Live Delivery Tracking Panel elements
+    this.deliveryPanel = document.getElementById('delivery-tracking-panel');
+    this.deliveryDistanceLabel = document.getElementById('delivery-distance-label');
+    this.deliveryProgressBadge = document.getElementById('delivery-progress-badge');
+    this.deliveryRouteProgressPath = document.getElementById('delivery-route-progress-path');
+    this.deliveryRiderMarker = document.getElementById('delivery-rider-marker');
+    this.deliveryAddressLine = document.getElementById('delivery-address-line');
+    this.deliveryRiderName = document.getElementById('delivery-rider-name');
+    this.deliveryRiderVehicle = document.getElementById('delivery-rider-vehicle');
+    this.deliveryRiderCall = document.getElementById('delivery-rider-call');
+    this.deliveryOtpCard = document.getElementById('delivery-otp-card');
+    this.deliveryHandoverOtp = document.getElementById('delivery-handover-otp');
+
     // Order History Modal elements
     this.headerHistoryBtn = document.getElementById('header-history-btn');
     this.headerHistoryBadge = document.getElementById('header-history-badge');
@@ -264,9 +277,12 @@ class TrackerApp {
         this.mobileOrdersBadge.hidden = activeCount === 0;
       }
 
-      // If tracker modal is open for this order, refresh its UI
+      // If tracker modal is open for this order, refresh its UI & live delivery GPS
       if (this.trackerModal && !this.trackerModal.hidden && this.activeOrder) {
         this.updateTrackerUI(this.activeOrder);
+        if (this.activeOrder.order_type === 'delivery' || table === 0) {
+          this.refreshDeliveryTracking(this.activeOrder.id);
+        }
       }
 
       // If history modal is open, silently sync without interrupting scroll or wiping DOM
@@ -315,6 +331,83 @@ class TrackerApp {
     this.activeOrder = order;
     this.updateTrackerUI(order);
     if (this.trackerModal) this.trackerModal.hidden = false;
+    const isDelivery = order.order_type === 'delivery' || this.tableNumber === 0;
+    if (isDelivery && order.order_type !== 'takeaway') {
+      this.refreshDeliveryTracking(order.id);
+    }
+  }
+
+  async refreshDeliveryTracking(orderId) {
+    if (!this.deliveryPanel) return;
+    try {
+      const res = await api.get(`/api/orders/${orderId}/delivery-tracking`);
+      const t = res.tracking;
+      if (!t) return;
+
+      this.deliveryPanel.hidden = false;
+
+      if (this.deliveryDistanceLabel) {
+        if (t.status === 'delivered' || t.status === 'served') {
+          this.deliveryDistanceLabel.textContent = 'Arrived at your doorstep';
+        } else if (t.rider) {
+          this.deliveryDistanceLabel.textContent = `${t.distance_remaining_km} km away • ETA ${t.eta_minutes} min`;
+        } else {
+          this.deliveryDistanceLabel.textContent = `${t.total_distance_km} km from kitchen`;
+        }
+      }
+
+      const pct = Math.max(0, Math.min(100, Number(t.progress_pct || 0)));
+      if (this.deliveryProgressBadge) {
+        this.deliveryProgressBadge.textContent = `${pct}%`;
+      }
+
+      // Animate SVG quadratic curve & rider marker along M 32 62 Q 160 18 288 62
+      if (this.deliveryRouteProgressPath) {
+        const totalLen = 280;
+        this.deliveryRouteProgressPath.setAttribute('stroke-dashoffset', String(totalLen * (1 - pct / 100)));
+      }
+      if (this.deliveryRiderMarker) {
+        const u = pct / 100;
+        const x = (1 - u) * (1 - u) * 32 + 2 * (1 - u) * u * 160 + u * u * 288;
+        const y = (1 - u) * (1 - u) * 62 + 2 * (1 - u) * u * 18 + u * u * 62;
+        this.deliveryRiderMarker.setAttribute('transform', `translate(${x.toFixed(1)}, ${y.toFixed(1)})`);
+      }
+
+      if (this.deliveryAddressLine) {
+        this.deliveryAddressLine.textContent = t.delivery_address ? `Delivering to: ${t.delivery_address}` : '';
+      }
+
+      if (t.rider) {
+        if (this.deliveryRiderName) this.deliveryRiderName.textContent = t.rider.name;
+        if (this.deliveryRiderVehicle) {
+          const v = [t.rider.vehicle_type, t.rider.vehicle_number].filter(Boolean).join(' • ');
+          this.deliveryRiderVehicle.textContent = v || 'Delivery Partner';
+        }
+        if (this.deliveryRiderCall && t.rider.phone) {
+          this.deliveryRiderCall.href = `tel:${t.rider.phone}`;
+          this.deliveryRiderCall.hidden = false;
+        }
+      } else {
+        if (this.deliveryRiderName) this.deliveryRiderName.textContent = 'Assigning delivery partner...';
+        if (this.deliveryRiderVehicle) this.deliveryRiderVehicle.textContent = 'Will be assigned once packed';
+        if (this.deliveryRiderCall) this.deliveryRiderCall.hidden = true;
+      }
+
+      if (this.deliveryOtpCard && this.deliveryHandoverOtp) {
+        if (t.handover_otp && t.status !== 'delivered' && t.status !== 'served') {
+          this.deliveryOtpCard.hidden = false;
+          this.deliveryHandoverOtp.textContent = t.handover_otp;
+        } else {
+          this.deliveryOtpCard.hidden = true;
+        }
+      }
+
+      if (this.trackerEtaVal && t.eta_minutes !== undefined && t.status === 'out_for_delivery') {
+        this.trackerEtaVal.textContent = `${t.eta_minutes} mins`;
+      }
+    } catch {
+      // Quiet fail
+    }
   }
 
   updateTrackerUI(order) {
@@ -328,11 +421,15 @@ class TrackerApp {
       this.trackerOrderId.textContent = `Order #${order.id}${typeBadge} • Placed ${new Date(order.placed_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
     }
 
+    if (this.deliveryPanel) {
+      this.deliveryPanel.hidden = !isDelivery;
+    }
+
     // Step labels customization for takeaway / delivery
     const stepReadyLabel = document.querySelector('#step-ready span');
     const stepServedLabel = document.querySelector('#step-served span');
     if (stepReadyLabel) {
-      stepReadyLabel.textContent = (isTakeaway || isDelivery) ? 'Packed' : 'Ready';
+      stepReadyLabel.textContent = isTakeaway ? 'Packed' : (isDelivery ? 'Out for Delivery' : 'Ready');
     }
     if (stepServedLabel) {
       stepServedLabel.textContent = isTakeaway ? 'Handed Over' : (isDelivery ? 'Delivered' : 'Served');
@@ -343,7 +440,7 @@ class TrackerApp {
     if (order.status === 'pending') currentIdx = 0;
     else if (order.status === 'preparing') currentIdx = 1;
     else if (order.status === 'ready' || order.status === 'out_for_delivery') currentIdx = 2;
-    else if (order.status === 'served') currentIdx = 3;
+    else if (order.status === 'served' || order.status === 'delivered') currentIdx = 3;
 
     const statuses = ['pending', 'preparing', 'ready', 'served'];
     statuses.forEach((st, idx) => {
@@ -381,6 +478,7 @@ class TrackerApp {
       preparing: '15-20 mins',
       ready: '10-15 mins',
       out_for_delivery: '5-10 mins',
+      delivered: 'Delivered!',
       served: 'Delivered!',
     } : {
       pending: '10-15 mins',
@@ -399,6 +497,7 @@ class TrackerApp {
       preparing: 'Dishes are freshly cooked & carefully packaged for transit.',
       ready: 'Parcel is packed and awaiting courier dispatch.',
       out_for_delivery: 'Courier is en route to your delivery address!',
+      delivered: 'Delivered to your doorstep. Enjoy your meal!',
       served: 'Delivered to your doorstep. Enjoy your meal!',
     } : {
       pending: 'Order has been assigned to the brew counter.',

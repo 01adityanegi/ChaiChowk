@@ -22,7 +22,11 @@ def _error(msg: str, code: str, status: int = 400):
 
 
 def _serialize_order(order: dict) -> dict:
-    for key in ("subtotal", "tax_amount", "discount_amount", "total_amount"):
+    for key in (
+        "subtotal", "tax_amount", "discount_amount", "total_amount",
+        "delivery_fee", "packaging_fee", "surge_fee", "tip_amount",
+        "refund_amount", "delivery_lat", "delivery_lng",
+    ):
         if order.get(key) is not None:
             order[key] = float(order[key])
     return order
@@ -51,6 +55,10 @@ def place_order():
     customer_name = (data.get("customer_name") or "").strip() or (current_cust.get("name") if current_cust else None)
     customer_phone = (data.get("customer_phone") or "").strip() or (current_cust.get("phone") if current_cust else None)
     delivery_address = (data.get("delivery_address") or "").strip() or None
+    delivery_lat = data.get("delivery_lat")
+    delivery_lng = data.get("delivery_lng")
+    delivery_instructions = (data.get("delivery_instructions") or "").strip() or None
+    contactless_delivery = 1 if data.get("contactless_delivery") else 0
 
     kitchen_note = (data.get("kitchen_note") or "").strip()
     if order_type == "takeaway" and "[PACK FOR HOME]" not in kitchen_note:
@@ -110,11 +118,13 @@ def place_order():
 
     order_id = execute_insert(
         """INSERT INTO orders
-           (session_id, customer_id, table_id, order_type, customer_name, customer_phone, delivery_address,
+           (session_id, customer_id, table_id, order_type, customer_name, customer_phone,
+            delivery_address, delivery_lat, delivery_lng, delivery_instructions, contactless_delivery,
             subtotal, tax_amount, discount_amount, total_amount,
             coupon_code, kitchen_note, status, payment_method, payment_status, placed_at)
-           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'pending', %s, %s, NOW())""",
-        (session_id, customer_id, table_id, order_type, customer_name, customer_phone, delivery_address,
+           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'pending', %s, %s, NOW())""",
+        (session_id, customer_id, table_id, order_type, customer_name, customer_phone,
+         delivery_address, delivery_lat, delivery_lng, delivery_instructions, contactless_delivery,
          subtotal, tax, discount, total, coupon_code, kitchen_note or None, payment_method, payment_status),
     )
 
