@@ -52,14 +52,16 @@ class TrackerApp {
     this.deliveryPanel = document.getElementById('delivery-tracking-panel');
     this.deliveryDistanceLabel = document.getElementById('delivery-distance-label');
     this.deliveryProgressBadge = document.getElementById('delivery-progress-badge');
-    this.deliveryRouteProgressPath = document.getElementById('delivery-route-progress-path');
-    this.deliveryRiderMarker = document.getElementById('delivery-rider-marker');
+    this.deliveryLiveMapEl = document.getElementById('delivery-live-map');
     this.deliveryAddressLine = document.getElementById('delivery-address-line');
     this.deliveryRiderName = document.getElementById('delivery-rider-name');
     this.deliveryRiderVehicle = document.getElementById('delivery-rider-vehicle');
     this.deliveryRiderCall = document.getElementById('delivery-rider-call');
     this.deliveryOtpCard = document.getElementById('delivery-otp-card');
     this.deliveryHandoverOtp = document.getElementById('delivery-handover-otp');
+    this.deliveryMap = null;
+    this.deliveryMarkers = {};
+    this.deliveryRouteLine = null;
 
     // Order History Modal elements
     this.headerHistoryBtn = document.getElementById('header-history-btn');
@@ -312,6 +314,64 @@ class TrackerApp {
     }
   }
 
+  updateDeliveryMap(t) {
+    if (!this.deliveryLiveMapEl || typeof window.L === 'undefined' || !t.origin || !t.destination) return;
+
+    const L = window.L;
+    const origin = [Number(t.origin.lat), Number(t.origin.lng)];
+    const dest = [Number(t.destination.lat), Number(t.destination.lng)];
+    const riderPos = t.rider
+      ? [Number(t.rider.lat), Number(t.rider.lng)]
+      : origin;
+
+    if (!this.deliveryMap) {
+      this.deliveryMap = L.map(this.deliveryLiveMapEl, {
+        zoomControl: true,
+        attributionControl: false,
+      });
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+      }).addTo(this.deliveryMap);
+
+      const makeIcon = (emoji, border) => L.divIcon({
+        className: 'delivery-pin-wrapper',
+        html: `<div class="delivery-pin-badge" style="border-color:${border};">${emoji}</div>`,
+        iconSize: [30, 30],
+        iconAnchor: [15, 15],
+      });
+
+      this.deliveryMarkers.origin = L.marker(origin, { icon: makeIcon('☕', '#C8773E') })
+        .addTo(this.deliveryMap)
+        .bindPopup('Chai Chowk Kitchen');
+      this.deliveryMarkers.dest = L.marker(dest, { icon: makeIcon('🏠', '#2E7D32') })
+        .addTo(this.deliveryMap)
+        .bindPopup(t.delivery_address || 'Delivery Doorstep');
+      this.deliveryMarkers.rider = L.marker(riderPos, { icon: makeIcon('🛵', '#C8773E') })
+        .addTo(this.deliveryMap)
+        .bindPopup(t.rider ? `${t.rider.name} (Rider)` : 'Preparing at Kitchen');
+
+      this.deliveryRouteLine = L.polyline([origin, dest], {
+        color: '#C8773E',
+        weight: 4,
+        opacity: 0.75,
+        dashArray: '8, 8',
+      }).addTo(this.deliveryMap);
+
+      this.deliveryMap.fitBounds(L.latLngBounds([origin, dest, riderPos]), { padding: [28, 28] });
+    } else {
+      this.deliveryMarkers.origin.setLatLng(origin);
+      this.deliveryMarkers.dest.setLatLng(dest);
+      this.deliveryMarkers.rider.setLatLng(riderPos);
+      if (this.deliveryRouteLine) {
+        this.deliveryRouteLine.setLatLngs([origin, dest]);
+      }
+    }
+
+    setTimeout(() => {
+      if (this.deliveryMap) this.deliveryMap.invalidateSize();
+    }, 80);
+  }
+
   updateActiveBanner(activeOrder) {
     if (!this.activeBanner) return;
 
@@ -379,17 +439,8 @@ class TrackerApp {
         this.deliveryProgressBadge.textContent = `${pct}%`;
       }
 
-      // Animate SVG quadratic curve & rider marker along M 32 62 Q 160 18 288 62
-      if (this.deliveryRouteProgressPath) {
-        const totalLen = 280;
-        this.deliveryRouteProgressPath.setAttribute('stroke-dashoffset', String(totalLen * (1 - pct / 100)));
-      }
-      if (this.deliveryRiderMarker) {
-        const u = pct / 100;
-        const x = (1 - u) * (1 - u) * 32 + 2 * (1 - u) * u * 160 + u * u * 288;
-        const y = (1 - u) * (1 - u) * 62 + 2 * (1 - u) * u * 18 + u * u * 62;
-        this.deliveryRiderMarker.setAttribute('transform', `translate(${x.toFixed(1)}, ${y.toFixed(1)})`);
-      }
+      // Update real interactive Leaflet map
+      this.updateDeliveryMap(t);
 
       if (this.deliveryAddressLine) {
         this.deliveryAddressLine.textContent = t.delivery_address ? `Delivering to: ${t.delivery_address}` : '';
@@ -426,6 +477,64 @@ class TrackerApp {
     } catch {
       // Quiet fail
     }
+  }
+
+  updateDeliveryMap(t) {
+    if (!this.deliveryLiveMapEl || typeof window.L === 'undefined' || !t.origin || !t.destination) return;
+
+    const L = window.L;
+    const origin = [Number(t.origin.lat), Number(t.origin.lng)];
+    const dest = [Number(t.destination.lat), Number(t.destination.lng)];
+    const riderPos = t.rider
+      ? [Number(t.rider.lat), Number(t.rider.lng)]
+      : origin;
+
+    if (!this.deliveryMap) {
+      this.deliveryMap = L.map(this.deliveryLiveMapEl, {
+        zoomControl: true,
+        attributionControl: false,
+      });
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+      }).addTo(this.deliveryMap);
+
+      const makeIcon = (emoji, border) => L.divIcon({
+        className: 'delivery-pin-wrapper',
+        html: `<div class="delivery-pin-badge" style="border-color:${border};">${emoji}</div>`,
+        iconSize: [30, 30],
+        iconAnchor: [15, 15],
+      });
+
+      this.deliveryMarkers.origin = L.marker(origin, { icon: makeIcon('☕', '#C8773E') })
+        .addTo(this.deliveryMap)
+        .bindPopup('Chai Chowk Kitchen');
+      this.deliveryMarkers.dest = L.marker(dest, { icon: makeIcon('🏠', '#2E7D32') })
+        .addTo(this.deliveryMap)
+        .bindPopup(t.delivery_address || 'Delivery Doorstep');
+      this.deliveryMarkers.rider = L.marker(riderPos, { icon: makeIcon('🛵', '#C8773E') })
+        .addTo(this.deliveryMap)
+        .bindPopup(t.rider ? `${t.rider.name} (Rider)` : 'Preparing at Kitchen');
+
+      this.deliveryRouteLine = L.polyline([origin, dest], {
+        color: '#C8773E',
+        weight: 4,
+        opacity: 0.75,
+        dashArray: '8, 8',
+      }).addTo(this.deliveryMap);
+
+      this.deliveryMap.fitBounds(L.latLngBounds([origin, dest, riderPos]), { padding: [28, 28] });
+    } else {
+      this.deliveryMarkers.origin.setLatLng(origin);
+      this.deliveryMarkers.dest.setLatLng(dest);
+      this.deliveryMarkers.rider.setLatLng(riderPos);
+      if (this.deliveryRouteLine) {
+        this.deliveryRouteLine.setLatLngs([origin, dest]);
+      }
+    }
+
+    setTimeout(() => {
+      if (this.deliveryMap) this.deliveryMap.invalidateSize();
+    }, 80);
   }
 
   updateTrackerUI(order) {
@@ -779,6 +888,64 @@ class TrackerApp {
     } catch {
       // Quiet fail
     }
+  }
+
+  updateDeliveryMap(t) {
+    if (!this.deliveryLiveMapEl || typeof window.L === 'undefined' || !t.origin || !t.destination) return;
+
+    const L = window.L;
+    const origin = [Number(t.origin.lat), Number(t.origin.lng)];
+    const dest = [Number(t.destination.lat), Number(t.destination.lng)];
+    const riderPos = t.rider
+      ? [Number(t.rider.lat), Number(t.rider.lng)]
+      : origin;
+
+    if (!this.deliveryMap) {
+      this.deliveryMap = L.map(this.deliveryLiveMapEl, {
+        zoomControl: true,
+        attributionControl: false,
+      });
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+      }).addTo(this.deliveryMap);
+
+      const makeIcon = (emoji, border) => L.divIcon({
+        className: 'delivery-pin-wrapper',
+        html: `<div class="delivery-pin-badge" style="border-color:${border};">${emoji}</div>`,
+        iconSize: [30, 30],
+        iconAnchor: [15, 15],
+      });
+
+      this.deliveryMarkers.origin = L.marker(origin, { icon: makeIcon('☕', '#C8773E') })
+        .addTo(this.deliveryMap)
+        .bindPopup('Chai Chowk Kitchen');
+      this.deliveryMarkers.dest = L.marker(dest, { icon: makeIcon('🏠', '#2E7D32') })
+        .addTo(this.deliveryMap)
+        .bindPopup(t.delivery_address || 'Delivery Doorstep');
+      this.deliveryMarkers.rider = L.marker(riderPos, { icon: makeIcon('🛵', '#C8773E') })
+        .addTo(this.deliveryMap)
+        .bindPopup(t.rider ? `${t.rider.name} (Rider)` : 'Preparing at Kitchen');
+
+      this.deliveryRouteLine = L.polyline([origin, dest], {
+        color: '#C8773E',
+        weight: 4,
+        opacity: 0.75,
+        dashArray: '8, 8',
+      }).addTo(this.deliveryMap);
+
+      this.deliveryMap.fitBounds(L.latLngBounds([origin, dest, riderPos]), { padding: [28, 28] });
+    } else {
+      this.deliveryMarkers.origin.setLatLng(origin);
+      this.deliveryMarkers.dest.setLatLng(dest);
+      this.deliveryMarkers.rider.setLatLng(riderPos);
+      if (this.deliveryRouteLine) {
+        this.deliveryRouteLine.setLatLngs([origin, dest]);
+      }
+    }
+
+    setTimeout(() => {
+      if (this.deliveryMap) this.deliveryMap.invalidateSize();
+    }, 80);
   }
 
   async openLoyaltyModal() {

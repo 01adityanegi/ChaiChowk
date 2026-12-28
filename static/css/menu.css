@@ -2376,32 +2376,52 @@ body {
   transform: scale(0.975);
 }
 
-/* Live Delivery Tracking Panel */
+/* Live Delivery Tracking Panel (Light Cream Modal Contrast) */
 .delivery-map-card,
 .delivery-rider-card,
 .delivery-otp-card {
-  background: rgba(28, 20, 16, 0.72);
-  border: 1px solid var(--line, rgba(255, 255, 255, 0.1));
+  background: #FFFFFF;
+  border: 1px solid #E6D9CC;
   border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(42, 30, 23, 0.05);
 }
 
-.delivery-route-viz {
-  background: radial-gradient(circle at 50% 30%, rgba(200, 119, 62, 0.12), transparent 70%);
-  border-radius: 10px;
-  padding: 4px 0;
+.delivery-title {
+  color: #2A1E17;
 }
 
-.delivery-route-svg {
+.delivery-subtext {
+  color: #6E5A4F;
+}
+
+.delivery-live-map {
   width: 100%;
-  height: auto;
-  display: block;
+  height: 190px;
+  border-radius: 10px;
+  border: 1px solid #E6D9CC;
+  background: #F4ECE2;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.delivery-pin-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 2px solid #C8773E;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  font-size: 15px;
 }
 
 .delivery-rider-avatar {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: rgba(200, 119, 62, 0.18);
+  background: #FAF0E6;
   border: 1px solid rgba(200, 119, 62, 0.45);
   display: flex;
   align-items: center;
