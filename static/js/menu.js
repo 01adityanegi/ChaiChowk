@@ -1056,10 +1056,6 @@ class MenuApp {
     `;
   }
 
-  attachCardEventListeners() {
-    this.attachCarouselAndCardEvents();
-  }
-
   attachCarouselAndCardEvents() {
     document.querySelectorAll('.item-review-pill').forEach((btn) => {
       btn.addEventListener('click', (e) => {
@@ -1115,6 +1111,9 @@ class MenuApp {
   }
 
   attachCardEventListeners() {
+    this.attachCarouselAndCardEvents();
+
+    document.querySelectorAll('.carousel-nav-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const targetId = btn.getAttribute('data-target');
         const track = document.getElementById(targetId);
@@ -1138,7 +1137,7 @@ class MenuApp {
 
     document.querySelectorAll('.menu-item-card').forEach((card) => {
       card.addEventListener('click', (e) => {
-        if (e.target.closest('.card-fav-btn')) return;
+        if (e.target.closest('.card-fav-btn') || e.target.closest('.item-review-pill')) return;
         if (card.classList.contains('sold-out')) return;
         const itemId = parseInt(card.getAttribute('data-item-id'), 10);
         const item = this.allItems.find((i) => i.id === itemId);
