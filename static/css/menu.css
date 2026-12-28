@@ -2408,3 +2408,51 @@ body {
   justify-content: center;
   font-size: 1.25rem;
 }
+
+/* Dish & Drink Review Pill + Loyalty Stamp Card */
+.item-review-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--cream, #F5E6D3);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.item-review-pill:hover {
+  border-color: var(--copper, #C8773E);
+}
+
+.loyalty-stamps-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  max-width: 280px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.loyalty-stamp {
+  height: 40px;
+  border-radius: 10px;
+  border: 1px dashed rgba(255, 255, 255, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  color: var(--muted, #B8A99A);
+}
+
+.loyalty-stamp.filled {
+  border-style: solid;
+  border-color: var(--copper, #C8773E);
+  background: rgba(200, 119, 62, 0.2);
+  color: var(--cream, #F5E6D3);
+  font-size: 1.1rem;
+}

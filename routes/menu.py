@@ -90,6 +90,51 @@ def _get_modifiers(item_ids: list[int]) -> dict[int, list[dict]]:
     return result
 
 
+def _get_ratings_summary(item_ids: list[int]) -> dict[int, dict]:
+    """Return avg_rating, review_count, and latest 3 reviews per menu item."""
+    if not item_ids:
+        return {}
+    placeholders = ",".join(["%s"] * len(item_ids))
+    agg_rows = execute(
+        f"""
+        SELECT item_id,
+               ROUND(AVG(score), 1) AS avg_rating,
+               COUNT(*) AS review_count
+        FROM ratings
+        WHERE item_id IN ({placeholders})
+        GROUP BY item_id
+        """,
+        tuple(item_ids),
+    )
+    summary: dict[int, dict] = {}
+    for r in agg_rows:
+        summary[r["item_id"]] = {
+            "avg_rating": float(r["avg_rating"]) if r["avg_rating"] is not None else 0.0,
+            "review_count": int(r["review_count"] or 0),
+            "recent_reviews": [],
+        }
+
+    recent_rows = execute(
+        f"""
+        SELECT item_id, score, comment, rated_at
+        FROM ratings
+        WHERE item_id IN ({placeholders})
+        ORDER BY rated_at DESC
+        LIMIT 200
+        """,
+        tuple(item_ids),
+    )
+    for rr in recent_rows:
+        entry = summary.setdefault(rr["item_id"], {"avg_rating": 0.0, "review_count": 0, "recent_reviews": []})
+        if len(entry["recent_reviews"]) < 3:
+            entry["recent_reviews"].append({
+                "score": int(rr["score"]),
+                "comment": rr["comment"] or "",
+                "rated_at": str(rr["rated_at"]),
+            })
+    return summary
+
+
 # ── Table & Session State Machine ─────────────────────────────────────────────
 
 @bp.route("/table/status/<int:table_num>")
@@ -401,6 +446,7 @@ def get_menu():
     items = _get_menu_items(available_only=True)
     item_ids = [i["id"] for i in items]
     modifiers_map = _get_modifiers(item_ids)
+    ratings_map = _get_ratings_summary(item_ids)
 
     categories: dict[str, dict] = {}
     for item in items:
@@ -416,6 +462,10 @@ def get_menu():
         item["modifiers"] = modifiers_map.get(item["id"], [])
         item["base_price"] = float(item["base_price"])
         item["effective_price"] = float(item["effective_price"])
+        r_info = ratings_map.get(item["id"], {})
+        item["avg_rating"] = r_info.get("avg_rating", 0.0)
+        item["review_count"] = r_info.get("review_count", 0)
+        item["recent_reviews"] = r_info.get("recent_reviews", [])
         categories[slug]["items"].append(item)
 
     return jsonify(
@@ -453,7 +503,47 @@ def get_item(item_id: int):
     item["base_price"] = float(item["base_price"])
     mods = execute("SELECT * FROM item_modifiers WHERE item_id = %s ORDER BY sort_order", (item_id,))
     item["modifiers"] = mods
+    r_info = _get_ratings_summary([item_id]).get(item_id, {})
+    item["avg_rating"] = r_info.get("avg_rating", 0.0)
+    item["review_count"] = r_info.get("review_count", 0)
+    item["recent_reviews"] = r_info.get("recent_reviews", [])
     return jsonify(item=item)
+
+
+@bp.route("/menu/items/<int:item_id>/reviews")
+def get_item_reviews(item_id: int):
+    """Return all customer reviews for a specific dish or drink."""
+    item = execute_one("SELECT id, name FROM menu_items WHERE id = %s", (item_id,))
+    if not item:
+        return _error("Item not found", "NOT_FOUND", 404)
+
+    rows = execute(
+        """
+        SELECT id, score, comment, rated_at
+        FROM ratings
+        WHERE item_id = %s
+        ORDER BY rated_at DESC
+        LIMIT 50
+        """,
+        (item_id,),
+    )
+    reviews = [
+        {
+            "id": r["id"],
+            "score": int(r["score"]),
+            "comment": r["comment"] or "",
+            "rated_at": str(r["rated_at"]),
+        }
+        for r in rows
+    ]
+    avg = round(sum(r["score"] for r in reviews) / len(reviews), 1) if reviews else 0.0
+    return jsonify(
+        item_id=item_id,
+        item_name=item["name"],
+        avg_rating=avg,
+        review_count=len(reviews),
+        reviews=reviews,
+    )
 
 
 @bp.route("/tables")

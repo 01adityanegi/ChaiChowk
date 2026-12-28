@@ -1030,7 +1030,13 @@ class MenuApp {
         </div>
 
         <div class="item-content">
-          <h3 class="item-name font-display">${item.name}</h3>
+          <div class="flex justify-between items-start gap-2">
+            <h3 class="item-name font-display">${item.name}</h3>
+            <button type="button" class="item-review-pill" data-action="reviews" data-id="${item.id}" aria-label="View reviews for ${item.name}">
+              <span class="text-amber">★</span>
+              <span>${item.review_count > 0 ? `${item.avg_rating} (${item.review_count})` : 'Reviews'}</span>
+            </button>
+          </div>
           <p class="item-description">${item.description || ''}</p>
 
           <div class="item-footer">
@@ -1051,7 +1057,64 @@ class MenuApp {
   }
 
   attachCardEventListeners() {
-    document.querySelectorAll('.carousel-nav-btn').forEach((btn) => {
+    this.attachCarouselAndCardEvents();
+  }
+
+  attachCarouselAndCardEvents() {
+    document.querySelectorAll('.item-review-pill').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const itemId = btn.getAttribute('data-id');
+        if (itemId) this.openItemReviewsModal(itemId);
+      });
+    });
+
+    const revClose = document.getElementById('item-reviews-close-btn');
+    const revModal = document.getElementById('item-reviews-modal');
+    if (revClose && revModal && !revClose.dataset.bound) {
+      revClose.dataset.bound = '1';
+      revClose.addEventListener('click', () => { revModal.hidden = true; });
+    }
+  }
+
+  async openItemReviewsModal(itemId) {
+    const modal = document.getElementById('item-reviews-modal');
+    const titleEl = document.getElementById('item-reviews-title');
+    const summaryEl = document.getElementById('item-reviews-summary');
+    const listEl = document.getElementById('item-reviews-list');
+    if (!modal || !listEl) return;
+
+    listEl.innerHTML = '<div class="text-xs text-muted text-center py-4">Loading reviews...</div>';
+    modal.hidden = false;
+
+    try {
+      const data = await api.get(`/api/menu/items/${itemId}/reviews`);
+      if (titleEl) titleEl.textContent = `${data.item_name} Reviews`;
+      if (summaryEl) {
+        summaryEl.textContent = data.review_count > 0
+          ? `★ ${data.avg_rating} average from ${data.review_count} review${data.review_count === 1 ? '' : 's'}`
+          : 'No reviews yet — be the first after your order is processed!';
+      }
+      const reviews = data.reviews || [];
+      if (reviews.length === 0) {
+        listEl.innerHTML = '<div class="text-sm text-muted text-center py-6">No customer reviews yet for this item.</div>';
+        return;
+      }
+      listEl.innerHTML = reviews.map((r) => `
+        <div class="card p-3">
+          <div class="flex justify-between items-center mb-1">
+            <span class="text-amber font-semibold text-sm">${'★'.repeat(r.score)}${'☆'.repeat(5 - r.score)}</span>
+            <span class="text-xs text-muted">${r.rated_at}</span>
+          </div>
+          <p class="text-sm text-cream">${r.comment || 'Rated without comment'}</p>
+        </div>
+      `).join('');
+    } catch (err) {
+      listEl.innerHTML = `<div class="text-xs text-brick text-center py-4">${err.message || 'Could not load reviews'}</div>`;
+    }
+  }
+
+  attachCardEventListeners() {
       btn.addEventListener('click', () => {
         const targetId = btn.getAttribute('data-target');
         const track = document.getElementById(targetId);

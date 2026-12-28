@@ -106,6 +106,11 @@ def place_order():
             (coupon_code,),
             commit=True,
         )
+        execute(
+            "UPDATE review_coupons SET is_redeemed = TRUE WHERE code = %s",
+            (coupon_code,),
+            commit=True,
+        )
 
     tax = round(max(0.0, subtotal - discount) * 0.05, 2)
     total = round(max(0.0, subtotal - discount) + tax, 2)
@@ -418,11 +423,25 @@ def rate_order_item(order_id: int):
     if not order:
         return _error("Not found", "NOT_FOUND", 404)
 
+    from services import loyalty_service
+
+    if order["status"] not in loyalty_service.PROCESSED_ORDER_STATUSES:
+        return _error(
+            "You can submit a review once your order has been processed.",
+            "ORDER_NOT_PROCESSED",
+            400,
+        )
+
     data = request.get_json(silent=True) or {}
     order_item_id = data.get("order_item_id")
     score = int(data.get("score", 5))
     comment = (data.get("comment") or "").strip()[:255]
-    device_id = session_data.get("host_device_id") or "Guest"
+    device_id = (
+        request.headers.get("X-Device-UUID")
+        or data.get("device_uuid")
+        or session_data.get("host_device_id")
+        or "Guest"
+    )
 
     if not order_item_id or not (1 <= score <= 5):
         return _error("Valid order_item_id and score (1-5) required", "INVALID_PARAM", 400)
@@ -434,14 +453,23 @@ def rate_order_item(order_id: int):
     if not oi:
         return _error("Not found", "NOT_FOUND", 404)
 
-    execute_insert(
-        """INSERT INTO ratings (order_item_id, item_id, table_id, device_uuid, score, comment, rated_at)
-           VALUES (%s, %s, %s, %s, %s, %s, NOW())""",
-        (order_item_id, oi["item_id"], session_data["table_id"], device_id, score, comment),
-    )
-    execute("UPDATE order_items SET is_rated = 1 WHERE id = %s", (order_item_id,), commit=True)
+    try:
+        reward_result = loyalty_service.record_review_and_reward(
+            device_uuid=device_id,
+            table_id=session_data["table_id"],
+            order_id=order_id,
+            order_item_id=int(order_item_id),
+            item_id=int(oi["item_id"]),
+            score=score,
+            comment=comment,
+        )
+    except ValueError as ex:
+        return _error(str(ex), "ALREADY_RATED", 400)
 
-    return jsonify(message="Dish review submitted successfully")
+    return jsonify(
+        message="Review submitted! You earned 1 coupon.",
+        **reward_result,
+    )
 
 
 @bp.route("/orders/<int:order_id>/reorder", methods=["POST"])

@@ -225,7 +225,7 @@ def apply_cart_coupon():
         return _error("Invalid, expired, or inapplicable coupon code", "INVALID_COUPON", 400)
 
     if cp["discount_type"] == "flat":
-        discount = float(cp["discount_value"])
+        discount = min(float(cp["discount_value"]), subtotal)
     else:
         discount = round(subtotal * float(cp["discount_value"]) / 100, 2)
 
@@ -238,4 +238,79 @@ def apply_cart_coupon():
     return jsonify(
         message=f"Coupon {code} applied successfully!",
         cart=_cart_response(cart["id"], code, discount),
+    )
+
+
+@bp.route("/loyalty", methods=["GET"])
+def get_loyalty():
+    """Return review coupon stamps and unlocked Free Coffee rewards for this device."""
+    from services import loyalty_service
+    from services.session_service import get_device_id_from_request
+
+    device_id = get_device_id_from_request()
+    if not device_id:
+        session_data, err = validate_session()
+        if err:
+            return jsonify(err), err.get("status", 401)
+        device_id = session_data.get("host_device_id") or "Guest"
+
+    return jsonify(loyalty=loyalty_service.get_loyalty_status(device_id))
+
+
+@bp.route("/loyalty/claim-free-coffee", methods=["POST"])
+def claim_free_coffee():
+    """Add a signature coffee to the cart and apply an unlocked FREECOFFEE coupon."""
+    session_data, err = validate_session()
+    if err:
+        return jsonify(err), err.get("status", 401)
+
+    from services import loyalty_service
+    from services.session_service import get_device_id_from_request
+
+    device_id = get_device_id_from_request() or session_data.get("host_device_id") or "Guest"
+    status = loyalty_service.get_loyalty_status(device_id)
+    free_coupons = status.get("free_coffee_coupons") or []
+    if not free_coupons:
+        return _error(
+            "You need 6 review coupons to unlock a Free Coffee.",
+            "NO_FREE_COFFEE",
+            400,
+        )
+
+    coupon_code = free_coupons[0]["code"]
+    data = request.get_json(silent=True) or {}
+    coffee_id = int(data.get("item_id") or loyalty_service.DEFAULT_FREE_COFFEE_ITEM_ID)
+    coffee = execute_one(
+        "SELECT id, name, base_price FROM menu_items WHERE id = %s AND is_available = TRUE",
+        (coffee_id,),
+    )
+    if not coffee:
+        coffee = execute_one(
+            "SELECT id, name, base_price FROM menu_items WHERE is_available = TRUE AND category_id IN (1, 2) LIMIT 1"
+        )
+    if not coffee:
+        return _error("No coffee item currently available", "NO_ITEM", 404)
+
+    cart = _get_or_create_cart(session_data["id"])
+    price = float(coffee["base_price"])
+    execute_insert(
+        """
+        INSERT INTO cart_items (cart_id, item_id, quantity, modifiers, special_note, unit_price, added_by)
+        VALUES (%s, %s, 1, '[]', 'Free Coffee Loyalty Reward', %s, %s)
+        """,
+        (cart["id"], coffee["id"], price, device_id),
+    )
+
+    resp = _cart_response(cart["id"])
+    discount = min(price, float(resp["subtotal"]))
+    execute(
+        "UPDATE carts SET coupon_code = %s, discount_amount = %s WHERE id = %s",
+        (coupon_code, discount, cart["id"]),
+        commit=True,
+    )
+
+    return jsonify(
+        message=f"Free {coffee['name']} added with coupon {coupon_code}!",
+        cart=_cart_response(cart["id"], coupon_code, discount),
+        loyalty=loyalty_service.get_loyalty_status(device_id),
     )

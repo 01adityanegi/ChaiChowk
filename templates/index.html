@@ -384,6 +384,13 @@
         </div>
 
         <div class="header-right">
+          <!-- 6-Coupon Free Coffee Loyalty button -->
+          <button id="header-loyalty-btn" class="btn btn-ghost btn-sm header-nav-btn"
+            aria-label="Review Coupons and Free Coffee Rewards">
+            <span aria-hidden="true">☕</span>
+            <span id="header-loyalty-badge" class="font-mono text-xs text-copper">0/6</span>
+          </button>
+
           <!-- Order History button -->
           <button id="header-history-btn" class="btn btn-ghost btn-sm header-nav-btn"
             aria-label="Order History & Previous Orders">
@@ -1556,6 +1563,53 @@
     </div>
   </div>
 
+  <!-- ── MODAL: ITEM REVIEWS (DISH & DRINK) ──────────────── -->
+  <div id="item-reviews-modal" class="modal-overlay" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="item-reviews-title">
+      <div class="modal-header">
+        <div>
+          <h2 id="item-reviews-title" class="font-display text-xl">Dish Reviews</h2>
+          <p id="item-reviews-summary" class="text-xs text-muted">Customer ratings & feedback</p>
+        </div>
+        <button id="item-reviews-close-btn" class="btn btn-ghost btn-icon" aria-label="Close reviews">
+          <svg width="20" height="20" aria-hidden="true"><use href="#icon-x" /></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="item-reviews-list" class="flex flex-col gap-3" style="max-height: 340px; overflow-y: auto;"></div>
+        <p class="text-xs text-muted mt-4 text-center">Order &amp; review this item once processed to earn a coupon (6 coupons = Free Coffee!).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MODAL: COUPONS & FREE COFFEE LOYALTY ───────────── -->
+  <div id="loyalty-modal" class="modal-overlay" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="loyalty-title">
+      <div class="modal-header">
+        <div>
+          <h2 id="loyalty-title" class="font-display text-xl">Review Coupons &amp; Free Coffee</h2>
+          <p class="text-xs text-muted">Review any processed dish or drink to earn 1 coupon</p>
+        </div>
+        <button id="loyalty-close-btn" class="btn btn-ghost btn-icon" aria-label="Close rewards">
+          <svg width="20" height="20" aria-hidden="true"><use href="#icon-x" /></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="card p-4 text-center mb-4">
+          <div class="text-xs uppercase text-copper font-semibold">Free Coffee Stamp Card</div>
+          <div id="loyalty-stamps-grid" class="loyalty-stamps-grid mt-3 mb-2"></div>
+          <p id="loyalty-stamps-text" class="text-xs text-muted">0 of 6 coupons collected for a Free Coffee</p>
+          <button id="claim-free-coffee-btn" class="btn btn-primary btn-full mt-3" hidden>
+            ☕ Claim Free Coffee to Cart
+          </button>
+        </div>
+
+        <h3 class="font-display text-base mb-2">Your Active Coupons</h3>
+        <div id="loyalty-coupons-list" class="flex flex-col gap-2" style="max-height: 240px; overflow-y: auto;"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- ── MODAL: DISH RATING ──────────────────────────────── -->
   <div id="rating-modal" class="modal-overlay" hidden>
     <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="rating-dish-title">
@@ -1569,7 +1623,8 @@
       </div>
       <div class="modal-body text-center">
         <p id="rating-dish-name" class="font-display text-lg mb-1">Dish Name</p>
-        <p class="text-xs text-muted mb-4">How was your culinary experience?</p>
+        <p class="text-xs text-muted mb-1">How was your culinary experience?</p>
+        <p class="text-xs text-copper mb-4">Earn 1 coupon per review • 6 coupons = Free Coffee!</p>
 
         <!-- Star rating selector -->
         <div class="star-rating-row mb-4" role="radiogroup" aria-label="Rate 1 to 5 stars">

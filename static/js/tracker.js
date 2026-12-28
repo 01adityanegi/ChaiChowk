@@ -30,6 +30,7 @@ class TrackerApp {
 
     // Start live order polling every 2s (live, no reload needed)
     this.stopPolling = startPolling(() => this.pollOrders(), 2000);
+    this.refreshLoyalty();
   }
 
   initElements() {
@@ -107,6 +108,16 @@ class TrackerApp {
     this.ratingComment = document.getElementById('rating-comment');
     this.ratingSubmitBtn = document.getElementById('rating-submit-btn');
     this.starButtons = document.querySelectorAll('.star-btn');
+
+    // Loyalty / Coupons Modal elements
+    this.headerLoyaltyBtn = document.getElementById('header-loyalty-btn');
+    this.headerLoyaltyBadge = document.getElementById('header-loyalty-badge');
+    this.loyaltyModal = document.getElementById('loyalty-modal');
+    this.loyaltyCloseBtn = document.getElementById('loyalty-close-btn');
+    this.loyaltyStampsGrid = document.getElementById('loyalty-stamps-grid');
+    this.loyaltyStampsText = document.getElementById('loyalty-stamps-text');
+    this.loyaltyCouponsList = document.getElementById('loyalty-coupons-list');
+    this.claimFreeCoffeeBtn = document.getElementById('claim-free-coffee-btn');
   }
 
   bindEvents() {
@@ -222,6 +233,13 @@ class TrackerApp {
     });
 
     this.ratingSubmitBtn?.addEventListener('click', () => this.submitDishRating());
+
+    // Loyalty / Coupons Modal triggers
+    this.headerLoyaltyBtn?.addEventListener('click', () => this.openLoyaltyModal());
+    this.loyaltyCloseBtn?.addEventListener('click', () => {
+      if (this.loyaltyModal) this.loyaltyModal.hidden = true;
+    });
+    this.claimFreeCoffeeBtn?.addEventListener('click', () => this.claimFreeCoffee());
   }
 
   async pollOrders() {
@@ -509,12 +527,13 @@ class TrackerApp {
     if (this.trackerEtaVal) this.trackerEtaVal.textContent = etaText[order.status] || '10 mins';
     if (this.trackerStatusDesc) this.trackerStatusDesc.textContent = descText[order.status] || '';
 
-    // Render Items with Rating Button if Served
+    // Render Items with Rating Button once order is processed
     if (this.trackerItemsList) {
       const items = order.items || [];
+      const isProcessed = ['ready', 'out_for_delivery', 'served', 'delivered'].includes(order.status);
       this.trackerItemsList.innerHTML = items
         .map((it) => {
-          const canRate = order.status === 'served' && !it.is_rated;
+          const canRate = isProcessed && !it.is_rated;
           return `
             <div class="flex justify-between items-center py-2" style="border-bottom: 1px solid var(--line);">
               <div>
@@ -718,7 +737,7 @@ class TrackerApp {
 
     try {
       this.ratingSubmitBtn.disabled = true;
-      await api.post(`/api/orders/${this.ratingTarget.orderId}/rate`, {
+      const res = await api.post(`/api/orders/${this.ratingTarget.orderId}/rate`, {
         order_item_id: parseInt(this.ratingTarget.orderItemId, 10),
         score: this.selectedStars,
         comment: this.ratingComment ? this.ratingComment.value.trim() : '',
@@ -726,12 +745,107 @@ class TrackerApp {
       });
 
       if (this.ratingModal) this.ratingModal.hidden = true;
-      showToast('Thank you for rating our culinary creation!', { type: 'success' });
+      const cCode = res.coupon_earned?.code;
+      const loyalty = res.loyalty;
+      if (res.free_coffee_unlocked) {
+        showToast(`6/6 Coupons Collected! FREE COFFEE unlocked (${res.free_coffee_unlocked.code})!`, { type: 'success', duration: 7000 });
+      } else if (cCode && loyalty) {
+        showToast(`Review saved! Earned coupon ${cCode} (${loyalty.stamps}/6 toward Free Coffee)`, { type: 'success', duration: 5500 });
+      } else {
+        showToast('Thank you for rating our culinary creation!', { type: 'success' });
+      }
+      this.refreshLoyalty();
       this.pollOrders();
     } catch (err) {
       showToast(err.message || 'Could not submit rating', { type: 'error' });
     } finally {
       this.ratingSubmitBtn.disabled = false;
+    }
+  }
+
+  async refreshLoyalty() {
+    try {
+      const res = await api.get('/api/loyalty');
+      const l = res.loyalty;
+      if (!l) return;
+      if (this.headerLoyaltyBadge) {
+        this.headerLoyaltyBadge.textContent = l.available_free_coffees > 0
+          ? `FREE (${l.available_free_coffees})`
+          : `${l.stamps}/${l.stamps_needed}`;
+      }
+      if (this.loyaltyModal && !this.loyaltyModal.hidden) {
+        this.renderLoyaltyModal(l);
+      }
+    } catch {
+      // Quiet fail
+    }
+  }
+
+  async openLoyaltyModal() {
+    if (!this.loyaltyModal) return;
+    this.loyaltyModal.hidden = false;
+    try {
+      const res = await api.get('/api/loyalty');
+      if (res.loyalty) this.renderLoyaltyModal(res.loyalty);
+    } catch (err) {
+      showToast(err.message || 'Could not load rewards', { type: 'error' });
+    }
+  }
+
+  renderLoyaltyModal(l) {
+    if (this.loyaltyStampsGrid) {
+      const stamps = Number(l.stamps || 0);
+      const needed = Number(l.stamps_needed || 6);
+      this.loyaltyStampsGrid.innerHTML = Array.from({ length: needed }, (_, idx) => {
+        const filled = idx < stamps;
+        return `<div class="loyalty-stamp ${filled ? 'filled' : ''}">${filled ? '☕' : idx + 1}</div>`;
+      }).join('');
+    }
+    if (this.loyaltyStampsText) {
+      this.loyaltyStampsText.textContent = `${l.stamps} of ${l.stamps_needed} review coupons collected for a Free Coffee`;
+    }
+    if (this.claimFreeCoffeeBtn) {
+      this.claimFreeCoffeeBtn.hidden = !(l.available_free_coffees > 0);
+    }
+    if (this.loyaltyCouponsList) {
+      const coupons = l.coupons || [];
+      if (coupons.length === 0) {
+        this.loyaltyCouponsList.innerHTML = '<div class="text-xs text-muted text-center py-4">No active coupons yet. Rate a dish or drink after your order is processed!</div>';
+      } else {
+        this.loyaltyCouponsList.innerHTML = coupons.map((c) => `
+          <div class="card p-3 flex justify-between items-center">
+            <div>
+              <div class="font-mono font-bold text-sm text-copper">${c.code}</div>
+              <div class="text-xs text-muted">${c.coupon_type === 'free_coffee' ? 'Free Signature Coffee (up to ₹180)' : `₹${Math.round(c.discount_value)} off (min order ₹99)`}</div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-xs js-apply-reward-coupon" data-code="${c.code}">Apply</button>
+          </div>
+        `).join('');
+
+        this.loyaltyCouponsList.querySelectorAll('.js-apply-reward-coupon').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const code = btn.getAttribute('data-code');
+            try {
+              await api.post('/api/cart/apply-coupon', { coupon_code: code });
+              showToast(`Coupon ${code} applied to your cart!`, { type: 'success' });
+              if (this.loyaltyModal) this.loyaltyModal.hidden = true;
+            } catch (err) {
+              showToast(err.message || 'Could not apply coupon', { type: 'error' });
+            }
+          });
+        });
+      }
+    }
+  }
+
+  async claimFreeCoffee() {
+    try {
+      const res = await api.post('/api/loyalty/claim-free-coffee', {});
+      showToast(res.message || 'Free Coffee added to your cart!', { type: 'success' });
+      if (this.loyaltyModal) this.loyaltyModal.hidden = true;
+      this.refreshLoyalty();
+    } catch (err) {
+      showToast(err.message || 'Could not claim free coffee', { type: 'error' });
     }
   }
 
@@ -879,7 +993,7 @@ class TrackerApp {
 
     const html = filtered.map((order) => {
       const isLive = ['pending', 'preparing', 'ready', 'out_for_delivery'].includes(order.status);
-      const isServed = order.status === 'served';
+      const isProcessed = ['ready', 'out_for_delivery', 'served', 'delivered'].includes(order.status);
       const isTakeaway = order.order_type === 'takeaway' || (order.kitchen_note && order.kitchen_note.includes('PACK FOR HOME'));
       const isDelivery = !isTakeaway && (order.order_type === 'delivery' || this.tableNumber === 0);
       const placedDate = new Date(order.placed_at);
@@ -909,10 +1023,10 @@ class TrackerApp {
             </div>
             <div class="history-item-right">
               <span class="history-item-price">${formatPrice(it.line_total)}</span>
-              ${isServed && !it.is_rated ? `
+              ${isProcessed && !it.is_rated ? `
                 <button type="button" class="btn btn-secondary btn-xs btn-history-rate" data-order-id="${order.id}" data-item-id="${it.id}" data-name="${it.item_name}">
                   <svg width="12" height="12"><use href="#icon-star"/></svg>
-                  <span>Rate</span>
+                  <span>Rate &amp; Coupon</span>
                 </button>
               ` : ''}
               ${it.is_rated ? `
