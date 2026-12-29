@@ -579,15 +579,13 @@ class KitchenApp {
 
             return `
               <div class="kds-ticket-item clickable ${isPrepped ? 'is-prepped' : ''}" data-order-id="${ord.id}" data-item-id="${it.id}" title="Tap to mark item prepped">
-                <div class="flex items-start gap-2">
-                  <span class="ticket-item-check">${isPrepped ? '✓' : ''}</span>
-                  <div>
-                    <span class="ticket-item-qty">${it.quantity}x</span>
-                    <span class="ticket-item-name">${it.item_name}</span>
-                    ${isItemPack ? '<span class="badge badge-amber text-xs ml-1" style="font-size:0.65rem; padding: 1px 4px;"><svg width="10" height="10" style="display:inline; vertical-align:-1px; margin-right:2px;"><use href="#icon-package"/></svg>Pack</span>' : ''}
-                    ${modsText ? `<span class="ticket-item-modifiers">${modsText}</span>` : ''}
-                    ${it.special_note ? `<span class="ticket-item-note">Note: "${it.special_note}"</span>` : ''}
-                  </div>
+                <div>
+                  <span class="ticket-item-qty">${it.quantity}x</span>
+                  <span class="ticket-item-name">${it.item_name}</span>
+                  ${isItemPack ? '<span class="badge badge-amber text-xs ml-1" style="font-size:0.65rem; padding: 1px 4px;">Pack</span>' : ''}
+                  ${isPrepped ? '<span class="badge badge-sage text-xs ml-1" style="font-size:0.65rem; padding: 1px 5px;">Prepped</span>' : ''}
+                  ${modsText ? `<span class="ticket-item-modifiers">${modsText}</span>` : ''}
+                  ${it.special_note ? `<span class="ticket-item-note">Note: "${it.special_note}"</span>` : ''}
                 </div>
               </div>
             `;
@@ -670,12 +668,12 @@ class KitchenApp {
 
             <div class="kds-ticket-footer">
               <div class="kds-ticket-footer-row">
-                ${canStepBack ? `<button type="button" class="btn-kds-icon btn-step-back" data-id="${ord.id}" title="Step back to previous lane">↩</button>` : ''}
+                ${canStepBack ? `<button type="button" class="btn-kds-action btn-step-back" data-id="${ord.id}" title="Step back to previous lane">Back</button>` : ''}
                 <button class="btn ${btnClass} btn-advance btn-advance-order flex-1" data-id="${ord.id}">
                   ${customAdvanceLabel}
                 </button>
-                <button type="button" class="btn-kds-icon btn-toggle-rush ${isRush ? 'is-rush-active' : ''}" data-id="${ord.id}" title="Toggle Rush Priority">⚡</button>
-                <button type="button" class="btn-kds-icon btn-kds-cancel btn-cancel-order" data-id="${ord.id}" title="Cancel Order">✕</button>
+                <button type="button" class="btn-kds-action btn-toggle-rush ${isRush ? 'is-rush-active' : ''}" data-id="${ord.id}" title="Toggle Rush Priority">Rush</button>
+                <button type="button" class="btn-kds-action btn-kds-cancel btn-cancel-order" data-id="${ord.id}" title="Cancel Order">Cancel</button>
               </div>
             </div>
           </article>

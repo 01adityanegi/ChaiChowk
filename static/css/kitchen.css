@@ -595,8 +595,8 @@ body[data-page="kitchen"] {
   gap: 8px;
 }
 
-.btn-kds-icon {
-  min-width: 42px;
+.btn-kds-action {
+  padding: 0 12px;
   height: 48px;
   border-radius: var(--radius-md);
   border: 1px solid var(--line);
@@ -605,25 +605,25 @@ body[data-page="kitchen"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
   flex-shrink: 0;
   transition: all 150ms ease;
 }
 
-.btn-kds-icon:hover {
+.btn-kds-action:hover {
   border-color: var(--copper);
   color: var(--cream);
 }
 
-.btn-kds-icon.is-rush-active {
+.btn-kds-action.is-rush-active {
   background: rgba(239, 68, 68, 0.2);
   border-color: #EF4444;
   color: #FCA5A5;
 }
 
-.btn-kds-icon.btn-kds-cancel:hover {
+.btn-kds-action.btn-kds-cancel:hover {
   background: rgba(196, 83, 63, 0.22);
   border-color: var(--brick);
   color: #FCA5A5;
