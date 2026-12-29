@@ -765,6 +765,22 @@ class CartApp {
     }
   }
 
+  async quickAdd(item, quantity = 1) {
+    if (!item || !item.id) return false;
+    const res = await api.post('/api/cart/items', {
+      table_number: this.tableNumber,
+      device_uuid: this.deviceUUID,
+      item_id: item.id,
+      quantity,
+      modifiers: [],
+      special_note: '',
+    });
+    if (res && res.cart) {
+      this.updateCartUI(res.cart);
+    }
+    return true;
+  }
+
   openCart() {
     this.syncCart();
     if (this.cartDrawer) this.cartDrawer.hidden = false;

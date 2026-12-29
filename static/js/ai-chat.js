@@ -120,7 +120,7 @@ class AIChatApp {
   }
 
   getCartSnapshot() {
-    const cart = window.cartApp?.cart || window.cartApp?.items || [];
+    const cart = window.cartApp?.cartData?.items || window.cartApp?.cart || window.cartApp?.items || [];
     if (!Array.isArray(cart)) return [];
     return cart.map((c) => ({
       id: c.item_id || c.id,
@@ -208,9 +208,20 @@ class AIChatApp {
     if (Array.isArray(suggestions) && suggestions.length > 0) {
       suggestionsHtml = suggestions
         .map((sug) => {
-          const item = window.menuApp?.allItems?.find((i) => i.id === sug.item_id);
+          const menuMatch = window.menuApp?.allItems?.find((i) => i.id === sug.item_id);
+          const item = menuMatch || (sug.name ? {
+            id: sug.item_id,
+            name: sug.name,
+            base_price: sug.base_price,
+            image_url: sug.image_url,
+            is_veg: sug.is_veg,
+            is_vegan: sug.is_vegan,
+            is_gluten_free: sug.is_gluten_free,
+          } : null);
           const title = item ? this.escapeHTML(item.name) : `Item #${sug.item_id}`;
-          const price = item ? formatPrice(item.effective_price || item.base_price) : '';
+          const price = item && (item.effective_price || item.base_price) != null
+            ? formatPrice(item.effective_price || item.base_price)
+            : '';
           const imgUrl = item?.image_url;
           if (item) validSugIds.push(item.id);
 
@@ -273,7 +284,9 @@ class AIChatApp {
     msg.querySelectorAll('.btn-quick-add').forEach((btn) => {
       btn.addEventListener('click', () => {
         const id = parseInt(btn.getAttribute('data-id'), 10);
-        const item = window.menuApp?.allItems?.find((i) => i.id === id);
+        const sug = suggestions.find((s) => s.item_id === id);
+        const item = window.menuApp?.allItems?.find((i) => i.id === id)
+          || (sug?.name ? { id, name: sug.name, base_price: sug.base_price, image_url: sug.image_url } : null);
         if (item && window.cartApp) {
           window.cartApp.openCustomization(item);
         }
@@ -282,21 +295,34 @@ class AIChatApp {
 
     // Attach Add All Combo click
     msg.querySelector('.btn-add-all-combo')?.addEventListener('click', async (e) => {
-      const ids = (e.currentTarget.getAttribute('data-ids') || '').split(',').map((n) => parseInt(n, 10)).filter(Boolean);
+      const btn = e.currentTarget;
+      const ids = (btn.getAttribute('data-ids') || '').split(',').map((n) => parseInt(n, 10)).filter(Boolean);
       if (!window.cartApp || !ids.length) return;
+      btn.disabled = true;
+      const origText = btn.textContent;
+      btn.textContent = 'Adding picks to cart...';
       let added = 0;
-      for (const id of ids) {
-        const item = window.menuApp?.allItems?.find((i) => i.id === id);
-        if (item && typeof window.cartApp.addToCart === 'function') {
-          await window.cartApp.addToCart(item, 1, []);
-          added++;
-        } else if (item && added === 0) {
-          window.cartApp.openCustomization(item);
-          return;
+      try {
+        for (const id of ids) {
+          const sug = suggestions.find((s) => s.item_id === id);
+          const item = window.menuApp?.allItems?.find((i) => i.id === id)
+            || (sug?.name ? { id, name: sug.name, base_price: sug.base_price } : null);
+          if (item && typeof window.cartApp.quickAdd === 'function') {
+            await window.cartApp.quickAdd(item, 1);
+            added++;
+          }
         }
-      }
-      if (added > 0) {
-        showToast(`Added ${added} curated items to your cart!`, { type: 'success' });
+        if (added > 0) {
+          showToast(`Added ${added} curated picks to your cart!`, { type: 'success' });
+          btn.textContent = `Added ${added} Picks ✓`;
+        } else {
+          btn.disabled = false;
+          btn.textContent = origText;
+        }
+      } catch (err) {
+        showToast(err.message || 'Could not add all items', { type: 'error' });
+        btn.disabled = false;
+        btn.textContent = origText;
       }
     });
 

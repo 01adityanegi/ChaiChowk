@@ -56,8 +56,9 @@ def ai_suggest():
 
     # Fetch only currently available menu items with category metadata for the AI context
     menu_items = execute(
-        """SELECT m.id, m.name, m.description, m.base_price, m.is_veg, m.is_vegan,
-                  m.is_gluten_free, m.is_nut_free, m.spice_level, m.allergens, m.tags,
+        """SELECT m.id, m.name, m.description, m.base_price, m.image_url,
+                  m.is_veg, m.is_vegan, m.is_gluten_free, m.is_nut_free,
+                  m.spice_level, m.allergens, m.tags,
                   c.slug AS category_slug, c.name AS category_name
            FROM menu_items m
            LEFT JOIN categories c ON c.id = m.category_id
