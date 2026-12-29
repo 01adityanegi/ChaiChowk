@@ -140,6 +140,54 @@ def advance_order_status(order_id: int):
     return jsonify(order=_serialize_order(updated))
 
 
+@bp.route("/kitchen/orders/<int:order_id>/step-back", methods=["PATCH"])
+def step_back_order_status(order_id: int):
+    err = _require_kitchen_auth()
+    if err:
+        return err
+
+    order = execute_one("SELECT id, status FROM orders WHERE id = %s", (order_id,))
+    if not order:
+        return _error("Order not found", "NOT_FOUND", 404)
+
+    prev_map = {
+        "preparing": "pending",
+        "ready": "preparing",
+    }
+    prev_status = prev_map.get(order["status"])
+    if not prev_status:
+        return _error(f"Cannot step back from '{order['status']}'", "INVALID_TRANSITION")
+
+    execute(
+        "UPDATE orders SET status = %s WHERE id = %s",
+        (prev_status, order_id),
+        commit=True,
+    )
+    updated = execute_one("SELECT * FROM orders WHERE id = %s", (order_id,))
+    return jsonify(order=_serialize_order(updated))
+
+
+@bp.route("/kitchen/orders/<int:order_id>/cancel", methods=["PATCH"])
+def cancel_kitchen_order(order_id: int):
+    err = _require_kitchen_auth()
+    if err:
+        return err
+
+    order = execute_one("SELECT id, status FROM orders WHERE id = %s", (order_id,))
+    if not order:
+        return _error("Order not found", "NOT_FOUND", 404)
+    if order["status"] not in ("pending", "preparing", "ready"):
+        return _error(f"Cannot cancel order in status '{order['status']}'", "INVALID_TRANSITION")
+
+    execute(
+        "UPDATE orders SET status = 'cancelled' WHERE id = %s",
+        (order_id,),
+        commit=True,
+    )
+    updated = execute_one("SELECT * FROM orders WHERE id = %s", (order_id,))
+    return jsonify(order=_serialize_order(updated))
+
+
 @bp.route("/kitchen/stock")
 def kitchen_stock():
     err = _require_kitchen_auth()

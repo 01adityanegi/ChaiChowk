@@ -24,6 +24,11 @@ class KitchenApp {
     this.newHighlightIds = new Set();
     this.hasLoadedInitialOrders = false;
     this.activeMobileLane = 'all';
+    this.typeFilter = 'all';
+    this.searchQuery = '';
+    this.itemFilter = '';
+    this.preppedItems = new Set(JSON.parse(localStorage.getItem('cc_kds_prepped') || '[]'));
+    this.rushOrderIds = new Set(JSON.parse(localStorage.getItem('cc_kds_rush') || '[]'));
 
     this.init();
   }
@@ -96,6 +101,14 @@ class KitchenApp {
     this.historyModal = document.getElementById('history-modal');
     this.historyCloseBtn = document.getElementById('history-close-btn');
     this.historyList = document.getElementById('kds-history-list');
+
+    // Toolbar: filters, search & prep summary
+    this.typeFilterBtns = document.querySelectorAll('#kds-type-filters .kds-filter-pill');
+    this.searchInput = document.getElementById('kds-search-input');
+    this.prepSummaryEl = document.getElementById('kds-prep-summary');
+    this.activeItemChip = document.getElementById('kds-active-item-filter');
+    this.activeItemLabel = document.getElementById('kds-active-item-label');
+    this.clearItemFilterBtn = document.getElementById('kds-clear-item-filter');
   }
 
   bindEvents() {
@@ -163,6 +176,28 @@ class KitchenApp {
     this.historyBtn?.addEventListener('click', () => this.openHistoryModal());
     this.historyCloseBtn?.addEventListener('click', () => {
       if (this.historyModal) this.historyModal.hidden = true;
+    });
+
+    // Order type filter pills
+    this.typeFilterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.typeFilter = btn.getAttribute('data-type') || 'all';
+        this.typeFilterBtns.forEach((b) => b.classList.toggle('active', b === btn));
+        this.renderBoard();
+      });
+    });
+
+    // Search input
+    this.searchInput?.addEventListener('input', (e) => {
+      this.searchQuery = (e.target.value || '').trim().toLowerCase();
+      this.renderBoard();
+    });
+
+    // Clear item filter chip
+    this.clearItemFilterBtn?.addEventListener('click', () => {
+      this.itemFilter = '';
+      if (this.activeItemChip) this.activeItemChip.hidden = true;
+      this.renderBoard();
     });
   }
 
@@ -359,10 +394,131 @@ class KitchenApp {
     });
   }
 
+  formatElapsed(placedAt) {
+    const diffMs = Math.max(0, Date.now() - new Date(placedAt).getTime());
+    const mins = Math.floor(diffMs / 60000);
+    if (mins < 1) return { mins, text: '< 1m' };
+    if (mins < 60) return { mins, text: `${mins}m` };
+    const hrs = Math.floor(mins / 60);
+    const remMins = mins % 60;
+    if (hrs < 24) return { mins, text: remMins ? `${hrs}h ${remMins}m` : `${hrs}h` };
+    const days = Math.floor(hrs / 24);
+    const remHrs = hrs % 24;
+    return { mins, text: remHrs ? `${days}d ${remHrs}h` : `${days}d` };
+  }
+
+  getOrderKind(ord) {
+    if (ord.order_type === 'delivery' || ord.table_number === 0) return 'delivery';
+    if (ord.order_type === 'takeaway' || (ord.kitchen_note && ord.kitchen_note.includes('PACK FOR HOME'))) return 'takeaway';
+    return 'dine_in';
+  }
+
+  getFilteredOrders() {
+    return this.orders.filter((ord) => {
+      if (this.typeFilter !== 'all' && this.getOrderKind(ord) !== this.typeFilter) {
+        return false;
+      }
+      if (this.itemFilter) {
+        const hasItem = (ord.items || []).some((it) => (it.item_name || '').toLowerCase() === this.itemFilter);
+        if (!hasItem) return false;
+      }
+      if (this.searchQuery) {
+        const q = this.searchQuery;
+        const idMatch = String(ord.id).includes(q) || `#${ord.id}`.includes(q);
+        const tableMatch = `table ${ord.table_number}`.includes(q) || String(ord.table_number) === q;
+        const custMatch = (ord.customer_name || '').toLowerCase().includes(q);
+        const itemMatch = (ord.items || []).some((it) => (it.item_name || '').toLowerCase().includes(q));
+        if (!idMatch && !tableMatch && !custMatch && !itemMatch) return false;
+      }
+      return true;
+    });
+  }
+
+  renderPrepSummary() {
+    if (!this.prepSummaryEl) return;
+    const activeForPrep = this.orders.filter((o) => o.status === 'pending' || o.status === 'preparing');
+    const counts = new Map();
+    activeForPrep.forEach((ord) => {
+      (ord.items || []).forEach((it) => {
+        const key = it.item_name;
+        const keyLower = (key || '').toLowerCase();
+        const prev = counts.get(keyLower) || { name: key, qty: 0 };
+        prev.qty += Number(it.quantity || 1);
+        counts.set(keyLower, prev);
+      });
+    });
+
+    if (counts.size === 0) {
+      this.prepSummaryEl.innerHTML = `<span class="text-xs text-muted">All clear — nothing to prep</span>`;
+      return;
+    }
+
+    const sorted = Array.from(counts.entries()).sort((a, b) => b[1].qty - a[1].qty);
+    this.prepSummaryEl.innerHTML = sorted
+      .map(([keyLower, info]) => {
+        const activeCls = this.itemFilter === keyLower ? 'active' : '';
+        return `
+          <button type="button" class="kds-prep-chip ${activeCls}" data-item="${keyLower}">
+            <span class="kds-prep-qty">${info.qty}x</span>
+            <span>${info.name}</span>
+          </button>
+        `;
+      })
+      .join('');
+
+    this.prepSummaryEl.querySelectorAll('.kds-prep-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const itemKey = chip.getAttribute('data-item') || '';
+        if (this.itemFilter === itemKey) {
+          this.itemFilter = '';
+          if (this.activeItemChip) this.activeItemChip.hidden = true;
+        } else {
+          this.itemFilter = itemKey;
+          if (this.activeItemChip && this.activeItemLabel) {
+            this.activeItemLabel.textContent = chip.querySelector('span:last-child')?.textContent || itemKey;
+            this.activeItemChip.hidden = false;
+          }
+        }
+        this.renderBoard();
+      });
+    });
+  }
+
+  toggleItemPrepped(orderId, itemId) {
+    const key = `${orderId}:${itemId}`;
+    if (this.preppedItems.has(key)) {
+      this.preppedItems.delete(key);
+    } else {
+      this.preppedItems.add(key);
+    }
+    localStorage.setItem('cc_kds_prepped', JSON.stringify(Array.from(this.preppedItems)));
+    this.renderBoard();
+  }
+
+  toggleRushOrder(orderId) {
+    const idNum = Number(orderId);
+    if (this.rushOrderIds.has(idNum)) {
+      this.rushOrderIds.delete(idNum);
+    } else {
+      this.rushOrderIds.add(idNum);
+    }
+    localStorage.setItem('cc_kds_rush', JSON.stringify(Array.from(this.rushOrderIds)));
+    this.renderBoard();
+  }
+
   renderBoard() {
-    const pending = this.orders.filter((o) => o.status === 'pending');
-    const preparing = this.orders.filter((o) => o.status === 'preparing');
-    const ready = this.orders.filter((o) => o.status === 'ready');
+    this.renderPrepSummary();
+
+    const filtered = this.getFilteredOrders();
+    const sortRushFirst = (a, b) => {
+      const aRush = this.rushOrderIds.has(a.id) ? 1 : 0;
+      const bRush = this.rushOrderIds.has(b.id) ? 1 : 0;
+      return bRush - aRush;
+    };
+
+    const pending = filtered.filter((o) => o.status === 'pending').sort(sortRushFirst);
+    const preparing = filtered.filter((o) => o.status === 'preparing').sort(sortRushFirst);
+    const ready = filtered.filter((o) => o.status === 'ready').sort(sortRushFirst);
 
     if (this.countPending) this.countPending.textContent = pending.length;
     if (this.countPreparing) this.countPreparing.textContent = preparing.length;
@@ -372,7 +528,7 @@ class KitchenApp {
     const tPen = document.getElementById('tab-count-pending');
     const tPre = document.getElementById('tab-count-preparing');
     const tRea = document.getElementById('tab-count-ready');
-    if (tAll) tAll.textContent = this.orders.length;
+    if (tAll) tAll.textContent = filtered.length;
     if (tPen) tPen.textContent = pending.length;
     if (tPre) tPre.textContent = preparing.length;
     if (tRea) tRea.textContent = ready.length;
@@ -393,105 +549,175 @@ class KitchenApp {
 
     container.innerHTML = ordersList
       .map((ord) => {
-        // Calculate elapsed minutes
-        const elapsedMinutes = Math.floor((Date.now() - new Date(ord.placed_at).getTime()) / 60000);
+        const { mins: elapsedMinutes, text: elapsedText } = this.formatElapsed(ord.placed_at);
         let timerClass = '';
         if (elapsedMinutes >= 15) {
           timerClass = 'timer-brick';
         } else if (elapsedMinutes >= 10) {
           timerClass = 'timer-amber';
         }
+        const isRush = this.rushOrderIds.has(ord.id);
+        const placedTime = ord.placed_at
+          ? new Date(ord.placed_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          : '';
 
         const items = ord.items || [];
+        let preppedCount = 0;
         const itemsHtml = items
           .map((it) => {
             let modsText = '';
             if (it.modifiers) {
               const parsed = typeof it.modifiers === 'string' ? JSON.parse(it.modifiers) : it.modifiers;
               if (Array.isArray(parsed) && parsed.length > 0) {
-                modsText = parsed.map((m) => m.option).join(', ');
+                modsText = parsed.map((m) => m.option || m.name).filter(Boolean).join(', ');
               }
             }
 
             const isItemPack = it.special_note && it.special_note.includes('[Pack for Home]');
+            const isPrepped = this.preppedItems.has(`${ord.id}:${it.id}`);
+            if (isPrepped) preppedCount++;
+
             return `
-              <div class="kds-ticket-item">
-                <div>
-                  <span class="ticket-item-qty">${it.quantity}x</span>
-                  <span class="ticket-item-name">${it.item_name}</span>
-                  ${isItemPack ? '<span class="badge badge-amber text-xs ml-1" style="font-size:0.65rem; padding: 1px 4px;"><svg width="10" height="10" style="display:inline; vertical-align:-1px; margin-right:2px;"><use href="#icon-package"/></svg>Pack for Home</span>' : ''}
-                  ${modsText ? `<span class="ticket-item-modifiers">${modsText}</span>` : ''}
-                  ${it.special_note ? `<span class="ticket-item-note">Note: "${it.special_note}"</span>` : ''}
+              <div class="kds-ticket-item clickable ${isPrepped ? 'is-prepped' : ''}" data-order-id="${ord.id}" data-item-id="${it.id}" title="Tap to mark item prepped">
+                <div class="flex items-start gap-2">
+                  <span class="ticket-item-check">${isPrepped ? '✓' : ''}</span>
+                  <div>
+                    <span class="ticket-item-qty">${it.quantity}x</span>
+                    <span class="ticket-item-name">${it.item_name}</span>
+                    ${isItemPack ? '<span class="badge badge-amber text-xs ml-1" style="font-size:0.65rem; padding: 1px 4px;"><svg width="10" height="10" style="display:inline; vertical-align:-1px; margin-right:2px;"><use href="#icon-package"/></svg>Pack</span>' : ''}
+                    ${modsText ? `<span class="ticket-item-modifiers">${modsText}</span>` : ''}
+                    ${it.special_note ? `<span class="ticket-item-note">Note: "${it.special_note}"</span>` : ''}
+                  </div>
                 </div>
               </div>
             `;
           })
           .join('');
 
-        const isDelivery = ord.order_type === 'delivery' || ord.table_number === 0;
-        const isTakeaway = ord.order_type === 'takeaway' || (ord.kitchen_note && ord.kitchen_note.includes('PACK FOR HOME'));
-        const tableBadgeText = isDelivery
-          ? `Home Delivery #${ord.id}`
+        const kind = this.getOrderKind(ord);
+        const isDelivery = kind === 'delivery';
+        const isTakeaway = kind === 'takeaway';
+        const ticketTitle = isDelivery ? `Delivery #${ord.id}` : `Table ${ord.table_number}`;
+        const typePill = isDelivery
+          ? '<span class="ticket-type-pill is-delivery">Delivery</span>'
           : isTakeaway
-            ? `Table ${ord.table_number} • Takeaway`
-            : `Table ${ord.table_number}`;
-        const tableBadgeStyle = isDelivery
-          ? 'style="background:var(--copper); color:#fff; font-weight:700;"'
-          : isTakeaway
-            ? 'style="background:var(--amber); color:#1A130E; font-weight:700;"'
-            : '';
+            ? '<span class="ticket-type-pill is-takeaway">Takeaway</span>'
+            : '<span class="ticket-type-pill is-dinein">Dine-In</span>';
+
+        const isPaid = ord.payment_status === 'paid';
+        const payPill = `<span class="ticket-pay-badge ${isPaid ? 'paid' : 'unpaid'}">${isPaid ? 'Paid' : (ord.payment_method === 'cash' ? 'Cash Due' : 'Unpaid')}</span>`;
+        const rushPill = isRush ? '<span class="ticket-rush-pill">RUSH</span>' : '';
+
         const customAdvanceLabel = isDelivery && ord.status === 'ready'
           ? 'Dispatch for Delivery'
           : isTakeaway && ord.status === 'ready'
             ? 'Handover Parcel'
             : advanceLabel;
 
+        const cleanKitchenNote = (ord.kitchen_note || '').replace(/\[PACK FOR HOME \/ TAKEAWAY\]\s*/g, '').trim();
+        const kitchenNoteHtml = cleanKitchenNote ? `
+          <div class="ticket-kitchen-note">Chef Note: ${cleanKitchenNote}</div>
+        ` : '';
+
         const takeawayBannerHtml = isTakeaway ? `
-          <div class="text-xs p-1.5 mb-2 flex items-center gap-1 font-bold rounded" style="background:rgba(224,169,59,0.18); color:var(--amber); border:1px solid rgba(224,169,59,0.35);">
+          <div class="text-xs p-1.5 mb-1 flex items-center gap-1 font-bold rounded" style="background:rgba(224,169,59,0.18); color:var(--amber); border:1px solid rgba(224,169,59,0.35);">
             <svg width="14" height="14"><use href="#icon-package"/></svg>
             <span>PACK FOR HOME (TAKEAWAY PARCEL)</span>
           </div>
         ` : '';
 
         const deliveryMetaHtml = isDelivery ? `
-          <div class="text-xs p-2 mb-2" style="background:rgba(200,119,62,0.12); border-radius:var(--radius-sm); border:1px solid rgba(200,119,62,0.25); text-align:left;">
+          <div class="text-xs p-2 mb-1" style="background:rgba(200,119,62,0.12); border-radius:var(--radius-sm); border:1px solid rgba(200,119,62,0.25); text-align:left;">
             <div class="font-semibold text-cream">${ord.customer_name || 'Guest'} • ${ord.customer_phone || 'No phone'}</div>
             <div class="text-muted mt-0.5">${ord.delivery_address || 'Address not specified'}</div>
           </div>
         ` : '';
 
+        const canStepBack = ord.status === 'preparing' || ord.status === 'ready';
+        const progressText = items.length > 1 ? `<span class="text-xs text-muted">${preppedCount}/${items.length} prepped</span>` : '';
+
         return `
-          <article class="kds-ticket ${timerClass}" data-id="${ord.id}">
+          <article class="kds-ticket ${timerClass} ${isRush ? 'is-rush' : ''}" data-id="${ord.id}">
             <div class="kds-ticket-header">
-              <span class="ticket-table-badge" ${tableBadgeStyle}>${tableBadgeText}</span>
-              <div class="ticket-timer text-muted">
-                <svg width="14" height="14"><use href="#icon-clock"/></svg>
-                <span>${elapsedMinutes}m elapsed</span>
+              <div class="ticket-title-group">
+                <div class="flex items-center gap-2">
+                  <span class="ticket-table-badge">${ticketTitle}</span>
+                  <span class="text-xs text-muted font-mono">#${ord.id}</span>
+                </div>
+                <div class="ticket-badges-row">
+                  ${typePill}
+                  ${payPill}
+                  ${rushPill}
+                  ${progressText}
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="ticket-timer text-muted">
+                  <svg width="14" height="14"><use href="#icon-clock"/></svg>
+                  <span>${elapsedText}</span>
+                </div>
+                ${placedTime ? `<div class="text-xs text-muted" style="font-size:11px;">${placedTime}</div>` : ''}
               </div>
             </div>
 
             ${takeawayBannerHtml}
             ${deliveryMetaHtml}
+            ${kitchenNoteHtml}
 
             <div class="kds-ticket-items">
               ${itemsHtml}
             </div>
 
             <div class="kds-ticket-footer">
-              <button class="btn ${btnClass} btn-advance btn-advance-order" data-id="${ord.id}">
-                ${customAdvanceLabel}
-              </button>
+              <div class="kds-ticket-footer-row">
+                ${canStepBack ? `<button type="button" class="btn-kds-icon btn-step-back" data-id="${ord.id}" title="Step back to previous lane">↩</button>` : ''}
+                <button class="btn ${btnClass} btn-advance btn-advance-order flex-1" data-id="${ord.id}">
+                  ${customAdvanceLabel}
+                </button>
+                <button type="button" class="btn-kds-icon btn-toggle-rush ${isRush ? 'is-rush-active' : ''}" data-id="${ord.id}" title="Toggle Rush Priority">⚡</button>
+                <button type="button" class="btn-kds-icon btn-kds-cancel btn-cancel-order" data-id="${ord.id}" title="Cancel Order">✕</button>
+              </div>
             </div>
           </article>
         `;
       })
       .join('');
 
+    container.querySelectorAll('.kds-ticket-item.clickable').forEach((row) => {
+      row.addEventListener('click', () => {
+        this.toggleItemPrepped(row.getAttribute('data-order-id'), row.getAttribute('data-item-id'));
+      });
+    });
+
     container.querySelectorAll('.btn-advance-order').forEach((btn) => {
       btn.addEventListener('click', async () => {
         const id = btn.getAttribute('data-id');
         btn.disabled = true;
         await this.advanceOrderStatus(id);
+      });
+    });
+
+    container.querySelectorAll('.btn-step-back').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-id');
+        btn.disabled = true;
+        await this.stepBackOrder(id);
+      });
+    });
+
+    container.querySelectorAll('.btn-toggle-rush').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.toggleRushOrder(btn.getAttribute('data-id'));
+      });
+    });
+
+    container.querySelectorAll('.btn-cancel-order').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-id');
+        if (window.confirm(`Cancel Order #${id}? This will remove it from the kitchen board.`)) {
+          btn.disabled = true;
+          await this.cancelOrder(id);
+        }
       });
     });
   }
@@ -503,6 +729,26 @@ class KitchenApp {
       this.pollOrders();
     } catch (err) {
       showToast(err.message || 'Could not advance status', { type: 'error' });
+    }
+  }
+
+  async stepBackOrder(orderId) {
+    try {
+      await api.patch(`/api/kitchen/orders/${orderId}/step-back`, {}, { 'X-Kitchen-Pin': this.pin });
+      showToast(`Order #${orderId} moved back`, { type: 'info' });
+      this.pollOrders();
+    } catch (err) {
+      showToast(err.message || 'Could not step back order', { type: 'error' });
+    }
+  }
+
+  async cancelOrder(orderId) {
+    try {
+      await api.patch(`/api/kitchen/orders/${orderId}/cancel`, {}, { 'X-Kitchen-Pin': this.pin });
+      showToast(`Order #${orderId} cancelled`, { type: 'info' });
+      this.pollOrders();
+    } catch (err) {
+      showToast(err.message || 'Could not cancel order', { type: 'error' });
     }
   }
 

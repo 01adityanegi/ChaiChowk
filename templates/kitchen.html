@@ -96,6 +96,33 @@
       <span id="kds-new-order-text">New order received!</span>
     </div>
 
+    <!-- Chef Operations Toolbar: Filters, Search & All-Day Prep Summary -->
+    <section class="kds-toolbar" aria-label="Kitchen filters and prep summary">
+      <div class="kds-toolbar-top">
+        <div class="kds-filter-pills" id="kds-type-filters" role="group" aria-label="Filter by order type">
+          <button type="button" class="kds-filter-pill active" data-type="all">All</button>
+          <button type="button" class="kds-filter-pill" data-type="dine_in">Dine-In</button>
+          <button type="button" class="kds-filter-pill" data-type="takeaway">Takeaway</button>
+          <button type="button" class="kds-filter-pill" data-type="delivery">Delivery</button>
+        </div>
+
+        <div class="kds-toolbar-right">
+          <input id="kds-search-input" type="search" class="kds-search-input" placeholder="Search #order or Table..." aria-label="Search orders by ID, table, or item">
+          <span id="kds-active-item-filter" class="kds-active-item-chip" hidden>
+            <span id="kds-active-item-label"></span>
+            <button type="button" id="kds-clear-item-filter" aria-label="Clear item filter">&times;</button>
+          </span>
+        </div>
+      </div>
+
+      <div class="kds-prep-bar" id="kds-prep-bar">
+        <span class="kds-prep-label">All-Day Prep:</span>
+        <div id="kds-prep-summary" class="kds-prep-chips">
+          <span class="text-xs text-muted">No active items</span>
+        </div>
+      </div>
+    </section>
+
     <!-- Mobile Lane Switcher -->
     <div class="kds-mobile-tabs" id="kds-mobile-tabs" role="tablist">
       <button type="button" class="kds-tab-btn active" data-lane="all">All (<span id="tab-count-all">0</span>)</button>
