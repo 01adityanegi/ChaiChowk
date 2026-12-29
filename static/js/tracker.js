@@ -86,8 +86,23 @@ class TrackerApp {
     this.billModal = document.getElementById('bill-modal');
     this.billCloseBtn = document.getElementById('bill-close-btn');
     this.billTableLabel = document.getElementById('bill-table-label');
+    this.billInvoiceNo = document.getElementById('bill-invoice-no');
+    this.billInvoiceDate = document.getElementById('bill-invoice-date');
+    this.billStatusBadge = document.getElementById('bill-status-badge');
     this.billItemsList = document.getElementById('bill-items-list');
+    this.billSubtotal = document.getElementById('bill-subtotal');
+    this.billDiscountRow = document.getElementById('bill-discount-row');
+    this.billDiscountLabel = document.getElementById('bill-discount-label');
+    this.billDiscount = document.getElementById('bill-discount');
+    this.billTax = document.getElementById('bill-tax');
     this.billGrandTotal = document.getElementById('bill-grand-total');
+    this.billPaidRow = document.getElementById('bill-paid-row');
+    this.billPaidAmount = document.getElementById('bill-paid-amount');
+    this.billDueRow = document.getElementById('bill-due-row');
+    this.billDueAmount = document.getElementById('bill-due-amount');
+    this.billPrintBtn = document.getElementById('bill-print-btn');
+    this.billPaidBanner = document.getElementById('bill-paid-banner');
+    this.billSettlementSection = document.getElementById('bill-settlement-section');
     this.billUpiLink = document.getElementById('bill-upi-link');
     this.billCashBtn = document.getElementById('bill-cash-btn');
     this.splitSlider = document.getElementById('split-slider');
@@ -185,6 +200,12 @@ class TrackerApp {
     // Bill modal open/close
     this.billCloseBtn?.addEventListener('click', () => {
       if (this.billModal) this.billModal.hidden = true;
+    });
+    this.billModal?.addEventListener('click', (e) => {
+      if (e.target === this.billModal) this.billModal.hidden = true;
+    });
+    this.billPrintBtn?.addEventListener('click', () => {
+      window.print();
     });
 
     // Split bill slider events
@@ -689,46 +710,131 @@ class TrackerApp {
   openBillModal() {
     if (!this.billModal) return;
 
+    const tblNum = this.tableNumber || 0;
     if (this.billTableLabel) {
-      this.billTableLabel.textContent = `Table ${this.tableNumber} Tab`;
+      this.billTableLabel.textContent = tblNum > 0 ? `Table ${tblNum} Tab` : 'Counter / Delivery Tab';
     }
 
-    // Collect all order items across all non-cancelled orders for table
+    // Collect all order items & invoice totals across all non-cancelled orders for table
+    const validOrders = this.currentOrders.filter((o) => o.status !== 'cancelled');
     let allItems = [];
+    let subtotal = 0;
+    let discount = 0;
+    let tax = 0;
     let grandTotal = 0;
+    let paidAmount = 0;
+    let coupons = [];
 
-    this.currentOrders
-      .filter((o) => o.status !== 'cancelled')
-      .forEach((ord) => {
-        grandTotal += parseFloat(ord.total_amount || 0);
-        if (ord.items) allItems.push(...ord.items);
-      });
+    validOrders.forEach((ord) => {
+      const ordTotal = parseFloat(ord.total_amount || 0);
+      subtotal += parseFloat(ord.subtotal || 0);
+      discount += parseFloat(ord.discount_amount || 0);
+      tax += parseFloat(ord.tax_amount || 0);
+      grandTotal += ordTotal;
+      if (ord.payment_status === 'paid') {
+        paidAmount += ordTotal;
+      }
+      if (ord.coupon_code && !coupons.includes(ord.coupon_code)) {
+        coupons.push(ord.coupon_code);
+      }
+      if (ord.items) allItems.push(...ord.items);
+    });
 
+    // Fallback if subtotal wasn't populated on legacy records
+    if (subtotal === 0 && allItems.length > 0) {
+      subtotal = allItems.reduce((acc, it) => acc + parseFloat(it.line_total || 0), 0);
+    }
+
+    const balanceDue = Math.max(0, Math.round((grandTotal - paidAmount) * 100) / 100);
     this.cachedGrandTotal = grandTotal;
+    this.cachedBalanceDue = balanceDue;
+
+    // Invoice number & timestamp
+    if (this.billInvoiceNo) {
+      if (validOrders.length === 0) {
+        this.billInvoiceNo.textContent = 'INV-00000';
+      } else {
+        const ids = validOrders.map((o) => o.id).sort((a, b) => a - b);
+        const fmtId = (id) => `INV-${String(id).padStart(5, '0')}`;
+        this.billInvoiceNo.textContent = ids.length === 1 ? fmtId(ids[0]) : `${fmtId(ids[0])} – ${fmtId(ids[ids.length - 1])}`;
+      }
+    }
+
+    if (this.billInvoiceDate) {
+      const latest = validOrders[0]?.placed_at ? new Date(validOrders[0].placed_at) : new Date();
+      this.billInvoiceDate.textContent = latest.toLocaleString('en-IN', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      });
+    }
+
+    if (this.billStatusBadge) {
+      const isPaid = validOrders.length > 0 && balanceDue <= 0;
+      this.billStatusBadge.textContent = isPaid ? 'Paid' : paidAmount > 0 ? 'Partial' : 'Unpaid';
+      this.billStatusBadge.classList.toggle('paid', isPaid);
+      this.billStatusBadge.classList.toggle('unpaid', !isPaid);
+    }
 
     if (this.billItemsList) {
       if (allItems.length === 0) {
-        this.billItemsList.innerHTML = `<p class="text-sm text-muted text-center py-4">No active bills found.</p>`;
+        this.billItemsList.innerHTML = `<p class="text-sm text-muted text-center py-4">No active orders found.</p>`;
       } else {
         this.billItemsList.innerHTML = allItems
-          .map(
-            (it) => `
-            <div class="flex justify-between items-center py-2 text-sm" style="border-bottom:1px solid var(--line);">
-              <span class="text-cream">${it.quantity}x ${it.item_name}</span>
-              <span class="font-medium text-copper">${formatPrice(it.line_total)}</span>
-            </div>
-          `
-          )
+          .map((it) => {
+            const mods = Array.isArray(it.modifiers) && it.modifiers.length
+              ? `<div class="invoice-item-sub">${it.modifiers.map((m) => m.name || m).join(', ')}</div>`
+              : '';
+            const unitStr = it.quantity > 1 ? `<div class="invoice-item-sub">${formatPrice(it.unit_price)} each</div>` : '';
+            return `
+              <div class="invoice-item-row">
+                <div>
+                  <div class="text-cream font-medium">${it.quantity}x ${it.item_name}</div>
+                  ${mods}
+                  ${unitStr}
+                </div>
+                <span class="font-medium text-copper">${formatPrice(it.line_total)}</span>
+              </div>
+            `;
+          })
           .join('');
       }
     }
 
-    if (this.billGrandTotal) {
-      this.billGrandTotal.textContent = formatPrice(grandTotal);
+    if (this.billSubtotal) this.billSubtotal.textContent = formatPrice(subtotal);
+    if (this.billTax) this.billTax.textContent = formatPrice(tax);
+    if (this.billGrandTotal) this.billGrandTotal.textContent = formatPrice(grandTotal);
+
+    if (this.billDiscountRow) {
+      if (discount > 0) {
+        this.billDiscountRow.hidden = false;
+        if (this.billDiscountLabel) {
+          this.billDiscountLabel.textContent = coupons.length ? `Discount (${coupons.join(', ')})` : 'Discount';
+        }
+        if (this.billDiscount) this.billDiscount.textContent = `- ${formatPrice(discount)}`;
+      } else {
+        this.billDiscountRow.hidden = true;
+      }
     }
 
+    if (this.billPaidRow && this.billDueRow) {
+      if (paidAmount > 0 && balanceDue > 0) {
+        this.billPaidRow.hidden = false;
+        this.billDueRow.hidden = false;
+        if (this.billPaidAmount) this.billPaidAmount.textContent = `- ${formatPrice(paidAmount)}`;
+        if (this.billDueAmount) this.billDueAmount.textContent = formatPrice(balanceDue);
+      } else {
+        this.billPaidRow.hidden = true;
+        this.billDueRow.hidden = true;
+      }
+    }
+
+    const allSettled = validOrders.length > 0 && balanceDue <= 0;
+    if (this.billPaidBanner) this.billPaidBanner.hidden = !allSettled;
+    if (this.billSettlementSection) this.billSettlementSection.hidden = allSettled || validOrders.length === 0;
+
     // UPI Deep Link & text
-    const upiUrl = `upi://pay?pa=chaichowk@upi&pn=Chai%20Chowk&am=${grandTotal.toFixed(2)}&cu=INR&tn=Table${this.tableNumber || 0}`;
+    const payAmt = balanceDue > 0 ? balanceDue : grandTotal;
+    const upiUrl = `upi://pay?pa=chaichowk@upi&pn=Chai%20Chowk&am=${payAmt.toFixed(2)}&cu=INR&tn=Table${tblNum}`;
     if (this.billUpiLink) {
       this.billUpiLink.href = upiUrl;
     }
@@ -763,7 +869,8 @@ class TrackerApp {
     if (cashPanel) cashPanel.style.display = method === 'cash' ? 'block' : 'none';
 
     if (this.billSettleBtnText) {
-      const amt = formatPrice(this.cachedGrandTotal || 0);
+      const payAmt = this.cachedBalanceDue > 0 ? this.cachedBalanceDue : (this.cachedGrandTotal || 0);
+      const amt = formatPrice(payAmt);
       if (method === 'upi') this.billSettleBtnText.textContent = `Settle via UPI (${amt})`;
       else if (method === 'card') this.billSettleBtnText.textContent = `Settle via Card (${amt})`;
       else this.billSettleBtnText.textContent = `Request Cash Bill (${amt})`;
@@ -771,7 +878,7 @@ class TrackerApp {
   }
 
   async settleBillPayment() {
-    if (!this.cachedGrandTotal || this.cachedGrandTotal <= 0) {
+    if (!this.cachedBalanceDue || this.cachedBalanceDue <= 0) {
       showToast('No outstanding amount to settle', { type: 'info' });
       return;
     }

@@ -1435,25 +1435,67 @@
           </div>
         </div>
 
-        <!-- Bill items list -->
-        <div id="bill-items-list" class="bill-items-list">
-          <!-- Populated from server orders -->
-        </div>
+        <!-- Tax Invoice Card -->
+        <div id="bill-invoice-card" class="invoice-card">
+          <div class="invoice-header">
+            <div>
+              <div class="invoice-brand">ChaiChowk</div>
+              <div class="invoice-meta">Tax Invoice &bull; <span id="bill-invoice-no">INV-00000</span></div>
+              <div class="invoice-meta" id="bill-invoice-date"></div>
+            </div>
+            <span id="bill-status-badge" class="invoice-status-badge unpaid">Unpaid</span>
+          </div>
 
-        <div class="divider"></div>
+          <!-- Bill items list -->
+          <div id="bill-items-list" class="bill-items-list">
+            <!-- Populated from server orders -->
+          </div>
 
-        <div class="bill-totals">
-          <div class="breakdown-row">
-            <span class="text-muted text-sm">Grand Total</span>
-            <span id="bill-grand-total" class="font-display text-2xl text-copper">Rs. 0.00</span>
+          <div class="invoice-totals">
+            <div class="breakdown-row text-sm">
+              <span class="text-muted">Subtotal</span>
+              <span id="bill-subtotal" class="text-cream">Rs. 0.00</span>
+            </div>
+            <div id="bill-discount-row" class="breakdown-row text-sm" hidden>
+              <span class="text-sage" id="bill-discount-label">Discount</span>
+              <span id="bill-discount" class="text-sage">- Rs. 0.00</span>
+            </div>
+            <div class="breakdown-row text-sm">
+              <span class="text-muted">GST (5%)</span>
+              <span id="bill-tax" class="text-cream">Rs. 0.00</span>
+            </div>
+            <div class="breakdown-row invoice-grand-row">
+              <span class="font-semibold text-cream">Grand Total</span>
+              <span id="bill-grand-total" class="font-display text-2xl text-copper">Rs. 0.00</span>
+            </div>
+            <div id="bill-paid-row" class="breakdown-row text-xs" hidden>
+              <span class="text-sage">Already Paid</span>
+              <span id="bill-paid-amount" class="text-sage">Rs. 0.00</span>
+            </div>
+            <div id="bill-due-row" class="breakdown-row text-sm font-semibold" hidden>
+              <span class="text-copper">Balance Due</span>
+              <span id="bill-due-amount" class="text-copper">Rs. 0.00</span>
+            </div>
           </div>
         </div>
 
+        <button id="bill-print-btn" type="button" class="btn btn-secondary btn-sm btn-full mb-4 flex items-center justify-center gap-2">
+          <svg width="16" height="16" aria-hidden="true">
+            <use href="#icon-receipt" />
+          </svg>
+          <span>Print / Save Invoice</span>
+        </button>
+
+        <div id="bill-paid-banner" class="invoice-paid-banner" hidden>
+          <div class="text-sm font-semibold text-sage">All orders on this invoice are paid in full</div>
+          <p class="text-xs text-muted mt-1">Thank you for dining at ChaiChowk!</p>
+        </div>
+
         <!-- Bill Payment Method Selection -->
-        <div class="mt-6">
+        <div id="bill-settlement-section" class="mt-4">
           <label class="text-xs font-semibold text-copper uppercase tracking-wider block mb-2">Choose Settlement
             Method</label>
-          <div class="grid grid-cols-3 gap-2 mb-4" id="bill-method-selector" role="radiogroup">
+          <div class="grid grid-3 gap-2 mb-4" id="bill-method-selector" role="radiogroup">
             <button type="button" class="payment-method-chip active" data-bill-method="upi">
               <svg width="18" height="18" class="text-copper mb-1">
                 <use href="#icon-zap" />
@@ -1476,9 +1518,9 @@
 
           <!-- Bill Payment Subpanels -->
           <div id="bill-subpanel-upi" class="card p-3 mb-4 text-center"
-            style="background: var(--bg-surface); border: 1px solid var(--line);">
+            style="background: var(--bg-card); border: 1px solid var(--line);">
             <div class="text-xs text-muted mb-2">Scan & Pay via any UPI App</div>
-            <div class="qr-canvas-wrap inline-block p-2 bg-white rounded-lg shadow-sm mb-2" id="bill-upi-qr-box">
+            <div class="invoice-qr-box" id="bill-upi-qr-box">
               <svg width="110" height="110" viewBox="0 0 24 24" fill="none" stroke="#120E0C" stroke-width="1.5">
                 <rect width="5" height="5" x="3" y="3" rx="1" />
                 <rect width="5" height="5" x="16" y="3" rx="1" />
